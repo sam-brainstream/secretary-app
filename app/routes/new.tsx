@@ -3,14 +3,6 @@ import type { Route } from "./+types/home";
 import { AppHeader } from "~/components/features/app/app-header";
 import RecorderModeTabs from "~/components/features/recorder/recorder-mode-tabs";
 
-// export const loader: LoaderFunction = async (args) => {
-//   const { userId } = await getAuth(args);
-//   if (!userId) {
-//     return redirect("/sign-in");
-//   }
-//   return {};
-// };
-// todo
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "New Recording" },
@@ -20,9 +12,9 @@ export function meta({}: Route.MetaArgs) {
 
 export default function NewPage() {
   return (
-    <div>
+    <div className="w-full">
       <AppHeader>New Recording</AppHeader>
-      <div className="flex justify-center pt-24 inline-block">
+      <div className="flex justify-center items-center pt-24">
         <RecorderModeTabs />
       </div>
     </div>

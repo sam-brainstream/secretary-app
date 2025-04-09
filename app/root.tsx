@@ -6,11 +6,18 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { rootAuthLoader } from "@clerk/react-router/ssr.server";
 
 import type { Route } from "./+types/root";
 import "./app.css";
 import { AppSidebar } from "./components/features/app/app-sidebar";
-import { SidebarProvider } from "./components/ui/sidebar";
+import Providers from "./components/features/providers";
+import { ClerkProvider } from "@clerk/react-router";
+import env from "env";
+
+export async function loader(args: Route.LoaderArgs) {
+  return rootAuthLoader(args);
+}
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -35,24 +42,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <SidebarProvider>
+        <Providers>
           {children}
           <ScrollRestoration />
           <Scripts />
-        </SidebarProvider>
+        </Providers>
       </body>
     </html>
   );
 }
 
-export default function App() {
+export default function App({ loaderData }: Route.ComponentProps) {
   return (
-    <div className="flex">
-      <AppSidebar />
-      <div className="flex-grow">
-        <Outlet />
+    <ClerkProvider
+      publishableKey={env.VITE_CLERK_PUBLISHABLE_KEY}
+      signUpFallbackRedirectUrl="/"
+      signInFallbackRedirectUrl="/"
+    >
+      <div className="flex w-screen">
+        <AppSidebar />
+
+        <div className="flex-grow">
+          <Outlet />
+        </div>
       </div>
-    </div>
+    </ClerkProvider>
   );
 }
 

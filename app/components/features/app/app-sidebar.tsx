@@ -5,7 +5,6 @@ import {
   Pencil,
   PlusCircle,
   Settings,
-  User,
 } from "lucide-react";
 import {
   Sidebar,
@@ -21,7 +20,11 @@ import {
 import UsageMeter from "./usage-meter";
 import SettingsPopover from "./settings-popover";
 // import { SignedIn, useAuth } from "@clerk/remix";
-import { Link } from "react-router";
+import { Link, redirect } from "react-router";
+import type { Route } from ".react-router/types/app/+types/root";
+import { getAuth } from "@clerk/react-router/ssr.server";
+import { createClerkClient } from "@clerk/react-router/api.server";
+import { useAuth } from "@clerk/react-router";
 
 // Menu items.
 const items = [
@@ -50,21 +53,9 @@ const items = [
 // TODO: remove the debug patch here that makes the sidebar hidden
 // if the user id does not show up
 export function AppSidebar() {
-  // let userId;
-  // try {
-  //   // const auth = useAuth();
-  //   userId = auth.userId;
-  // } catch (error) {
-  //   console.error("Error fetching user authentication:", error);
-  //   userId = null;
-  // }
-
-  // // if the user is not logged in, don't render the sidebar.
-  // if (!userId) {
-  //   return <></>;
-  // }
-
   // todo clerk
+  const { isLoaded, isSignedIn, userId, sessionId, getToken } = useAuth();
+
   return (
     <Sidebar className="z-50">
       <SidebarContent>

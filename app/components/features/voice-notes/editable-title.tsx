@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, ReactElement } from "react";
+import React, { useState, useRef, useEffect, type ReactElement } from "react";
 import { cn } from "~/lib/utils";
 
 interface EditableProps {

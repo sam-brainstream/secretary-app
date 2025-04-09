@@ -24,6 +24,7 @@ const VoiceNoteListPagination: React.FC<VoiceNoteListPaginationProps> = ({
       <PaginationContent>
         <PaginationItem key={currentPage}>
           <PaginationLink
+            size={"link"}
             className={cn(currentPage !== 1 && "cursor-pointer")}
             isActive={false}
             onClick={() => {
@@ -36,10 +37,11 @@ const VoiceNoteListPagination: React.FC<VoiceNoteListPaginationProps> = ({
           </PaginationLink>
         </PaginationItem>
         <PaginationItem key={currentPage}>
-          <PaginationLink>{currentPage}</PaginationLink>
+          <PaginationLink size={"link"}>{currentPage}</PaginationLink>
         </PaginationItem>
         <PaginationItem key={currentPage}>
           <PaginationLink
+            size={"link"}
             className={cn(currentPage !== totalPages && "cursor-pointer")}
             isActive={false}
             onClick={() => {

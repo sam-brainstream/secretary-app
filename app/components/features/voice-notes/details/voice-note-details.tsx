@@ -7,7 +7,7 @@ import EditableTitle from "../editable-title";
 import { useEffect, useState } from "react";
 import { getCompactDatetime, secondsToMinutes } from "~/lib/utils";
 import { getBackendURL } from "~/lib/dev";
-import { useAuth } from "@clerk/remix";
+// import { useAuth } from "@clerk/remix";
 
 type VoiceNoteDetailsProps = {
   actions?: any;
@@ -15,7 +15,7 @@ type VoiceNoteDetailsProps = {
 
 export default function VoiceNoteDetails({}: VoiceNoteDetailsProps) {
   const { voiceNote, setVoiceNoteTitle } = useVoiceNoteStore();
-  const { getToken } = useAuth();
+  // const { getToken } = useAuth();
   const [title, setTitle] = useState(voiceNote?.title);
 
   useEffect(() => {
@@ -26,15 +26,15 @@ export default function VoiceNoteDetails({}: VoiceNoteDetailsProps) {
     return;
   }
   const handleTitleSave = async (newTitle: string) => {
-    const token = await getToken();
-    await fetch(`${getBackendURL()}/note/${voiceNote.id}/update_field`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ title: newTitle }),
-    });
+    // const token = await getToken();
+    // await fetch(`${getBackendURL()}/note/${voiceNote.id}/update_field`, {
+    //   method: "PATCH",
+    //   headers: {
+    //     "Content-Type": "application/json",
+    //     Authorization: `Bearer ${token}`,
+    //   },
+    //   body: JSON.stringify({ title: newTitle }),
+    // });
     console.log("setVoiceNoteTitle:", newTitle);
     setVoiceNoteTitle(newTitle);
     return;

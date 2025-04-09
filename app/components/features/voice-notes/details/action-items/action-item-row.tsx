@@ -11,11 +11,10 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "~/components/ui/calendar";
 import StatusBadge from "~/components/features/actions/status-badge";
 import { Button } from "~/components/ui/button";
-import { useNavigate } from "@remix-run/react";
 import useActionItemsStore from "~/stores/use-action-items-store";
 import { getBackendURL } from "~/lib/dev";
 import { useEffect, useState } from "react";
-import { useAuth } from "@clerk/remix";
+import { useNavigate } from "react-router";
 
 /**
  * Props for the ActionItemRow component.
@@ -35,7 +34,7 @@ export default function ActionItemRow({
   actionItem,
   compact,
 }: ActionItemRowProps) {
-  const { getToken } = useAuth();
+  // const { getToken } = useAuth();
   // State to manage the Calendar popover open status
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   // State to manage the row's due date
@@ -138,21 +137,21 @@ export default function ActionItemRow({
    * @param {Record<string, any>} changes - The changes to save.
    */
   const saveChanges = async (changes: Record<string, any>) => {
-    const didChange = await hasChanges(changes);
-    const token = await getToken();
-    if (didChange) {
-      console.log("Changes:", changes);
-      fetch(`${getBackendURL()}/action_item/${actionItem.id}/update_field`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}` || "",
-        },
-        body: JSON.stringify(changes),
-      });
-    } else {
-      console.log("No changes detected, not saving.");
-    }
+    // const didChange = await hasChanges(changes);
+    // const token = await getToken();
+    // if (didChange) {
+    //   console.log("Changes:", changes);
+    //   fetch(`${getBackendURL()}/action_item/${actionItem.id}/update_field`, {
+    //     method: "PATCH",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${token}` || "",
+    //     },
+    //     body: JSON.stringify(changes),
+    //   });
+    // } else {
+    //   console.log("No changes detected, not saving.");
+    // }
   };
 
   return (
