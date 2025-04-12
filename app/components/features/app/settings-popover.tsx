@@ -1,5 +1,4 @@
 import { Dialog, DialogContent, DialogTrigger } from "~/components/ui/dialog";
-import { dark } from "@clerk/themes";
 
 type SettingsPopoverProps = {
   children: React.ReactNode;
@@ -8,7 +7,9 @@ type SettingsPopoverProps = {
 export default function SettingsPopover({ children }: SettingsPopoverProps) {
   return (
     <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger disabled asChild>
+        {children}
+      </DialogTrigger>
       <DialogContent className="min-w-[930px]">
         {/* todo clerk */}
         {/* <UserProfile appearance={{ baseTheme: dark }} /> */}

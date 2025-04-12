@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "enables the default permissions",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "shell:default",
+    "fs:default",
+    "upload:default",
+    "oauth:allow-start",
+    "oauth:allow-cancel",
+    "store:default",
+    "store:default"
+  ]
+}

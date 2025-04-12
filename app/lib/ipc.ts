@@ -64,9 +64,9 @@ export async function stopSystemRecording() {
  */
 export async function uploadAudio(
   filePath: string,
-  noteId: string | undefined,
   userId: string | undefined,
-  token: string | undefined
+  token: string | undefined,
+  noteId: string | undefined
 ): Promise<void> {
   const cleanPath = filePath.split("file://")[1];
   console.log(`file path: ${cleanPath}`);

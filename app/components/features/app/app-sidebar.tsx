@@ -1,11 +1,13 @@
-import logo from "public/logo.webp";
 import {
   ListTodo,
+  LogOut,
   NotebookText,
   Pencil,
   PlusCircle,
   Settings,
+  User,
 } from "lucide-react";
+import logo from "public/logo.webp";
 import {
   Sidebar,
   SidebarContent,
@@ -18,13 +20,14 @@ import {
   SidebarMenuItem,
 } from "../../ui/sidebar";
 import UsageMeter from "./usage-meter";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "~/stores/use-auth";
 import SettingsPopover from "./settings-popover";
-// import { SignedIn, useAuth } from "@clerk/remix";
-import { Link, redirect } from "react-router";
-import type { Route } from ".react-router/types/app/+types/root";
-import { getAuth } from "@clerk/react-router/ssr.server";
-import { createClerkClient } from "@clerk/react-router/api.server";
-import { useAuth } from "@clerk/react-router";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 
 // Menu items.
 const items = [
@@ -50,11 +53,32 @@ const items = [
   },
 ];
 
-// TODO: remove the debug patch here that makes the sidebar hidden
-// if the user id does not show up
 export function AppSidebar() {
-  // todo clerk
-  const { isLoaded, isSignedIn, userId, sessionId, getToken } = useAuth();
+  const { isSignedIn, signOut, user } = useAuth();
+  const navigate = useNavigate();
+
+  const options = [
+    {
+      icon: User,
+      tooltip: "Profile",
+      action: () => navigate("/profile"),
+    },
+    {
+      icon: Settings,
+      tooltip: "Settings",
+      url: "settings",
+      action: () => navigate("/settings"),
+    },
+    {
+      icon: LogOut,
+      tooltip: "Sign Out",
+      action: () => signOut(),
+    },
+  ];
+
+  if (!isSignedIn) {
+    return <></>;
+  }
 
   return (
     <Sidebar className="z-50">
@@ -82,29 +106,27 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
-          <SidebarGroupContent>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a className="select-none cursor-pointer">
-                  <Settings />
-                  <span>Settings</span>
-                </a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              {/* <SignedIn>
-                <SettingsPopover>
-                  <SidebarMenuButton asChild disabled>
-                    <div className="select-none cursor-pointer">
-                      <User />
-                      <span>Profile</span>
-                    </div>
-                  </SidebarMenuButton>
-                </SettingsPopover>
-              </SignedIn> */}
-            </SidebarMenuItem>
-            <UsageMeter />
+          <SidebarGroupContent className="flex flex-row">
+            {options.map((option) => {
+              return (
+                <Tooltip key={option.tooltip}>
+                  <TooltipTrigger asChild>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        asChild
+                        className="cursor-pointer"
+                        onClick={option.action}
+                      >
+                        <option.icon />
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </TooltipTrigger>
+                  <TooltipContent>{option.tooltip}</TooltipContent>
+                </Tooltip>
+              );
+            })}
           </SidebarGroupContent>
+          <UsageMeter />
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>

@@ -16,22 +16,20 @@ export default function UsageMeter() {
   };
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div
-            className="flex flex-col gap-2 hover:bg-secondary p-2 rounded-lg select-none cursor-pointer"
-            onClick={handleNavigate}
-          >
-            <div className="text-sm">{remainingMinutes} minutes remaining</div>
-            <div>
-              <Progress value={50} />
-            </div>
-            <div className="text-xs">Resets every month</div>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div
+          className="flex flex-col gap-2 hover:bg-secondary p-2 rounded-lg select-none cursor-pointer"
+          onClick={handleNavigate}
+        >
+          <div className="text-sm">{remainingMinutes} minutes remaining</div>
+          <div>
+            <Progress value={50} />
           </div>
-        </TooltipTrigger>
-        <TooltipContent>210 / 300 minutes</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+          <div className="text-xs">Resets every month</div>
+        </div>
+      </TooltipTrigger>
+      <TooltipContent>210 / 300 minutes</TooltipContent>
+    </Tooltip>
   );
 }

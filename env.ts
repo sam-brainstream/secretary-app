@@ -46,6 +46,12 @@ const schema = z.object({
     .default(getEnvVar("VITE_STAGING_API_URL", "")),
   VITE_PROD_API_URL: z.string().default(getEnvVar("VITE_PROD_API_URL", "")),
   VITE_LOCAL_API_URL: z.string().default(getEnvVar("VITE_LOCAL_API_URL", "")),
+
+  // Supabase
+  VITE_SUPABASE_ANON_KEY: z
+    .string()
+    .default(getEnvVar("VITE_SUPABASE_ANON_KEY", "")),
+  VITE_SUPABASE_URL: z.string().default(getEnvVar("VITE_SUPABASE_URL", "")),
 });
 
 export default schema.parse(import.meta.env);

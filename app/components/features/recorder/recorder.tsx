@@ -1,20 +1,21 @@
 import { Trash2, Upload } from "lucide-react";
-import { Button } from "~/components/ui/button";
-import RecorderCircles from "./recorder-circles";
 import { useState } from "react";
+import { Button } from "~/components/ui/button";
 import { useDialogStore } from "~/hooks/use-dialog";
+import {
+  getCombinedURL,
+  startSystemRecording,
+  stopSystemRecording,
+  tapAll,
+  unTapAll,
+  uploadAudio,
+} from "~/lib/ipc";
 import { ConfirmationDialog } from "../app/confirmation-dialog";
-// import {
-//   getCombinedURL,
-//   startSystemRecording,
-//   stopSystemRecording,
-//   tapAll,
-//   unTapAll,
-//   uploadAudio,
-// } from "~/lib/ipc";
-// import { useAuth } from "@clerk/remix";
-import { toast } from "sonner";
+import RecorderCircles from "./recorder-circles";
+
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
+import { useAuth } from "~/stores/use-auth";
 
 type RecorderProps = {
   mode: "default" | "scribe";
@@ -43,6 +44,9 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
   // Navigation hook for redirecting users
   const navigate = useNavigate();
 
+  // User hook
+  const { userId, accessToken } = useAuth();
+
   /**
    * Handles the click event for starting or stopping the recording.
    * Toggles the recording state and updates the UI accordingly.
@@ -50,9 +54,9 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
   const handleClick = () => {
     setHasRecorded(true);
     setIsRecording(!isRecording);
-    isRecording;
-    // ? (unTapAll(), stopSystemRecording()) // Stop recording
-    // : (tapAll(), startSystemRecording()); // Start recording
+    isRecording
+      ? (unTapAll(), stopSystemRecording()) // Stop recording
+      : (tapAll(), startSystemRecording()); // Start recording
   };
 
   /**
@@ -63,8 +67,8 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     // const token = await getToken();
     setHasRecorded(false);
     try {
-      // const url = await getCombinedURL(); // Get the combined audio URL
-      // await uploadAudio(url, "", userId || undefined, token || undefined); // Upload the audio
+      const url = await getCombinedURL(); // Get the combined audio URL
+      await uploadAudio(url, userId || undefined, accessToken || undefined, ""); // Upload the audio
     } catch (error) {
       console.error("Error during upload:", error);
     }

@@ -7,7 +7,6 @@ import EditableTitle from "../editable-title";
 import { useEffect, useState } from "react";
 import { getCompactDatetime, secondsToMinutes } from "~/lib/utils";
 import { getBackendURL } from "~/lib/dev";
-// import { useAuth } from "@clerk/remix";
 
 type VoiceNoteDetailsProps = {
   actions?: any;

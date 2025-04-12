@@ -16,6 +16,7 @@ export function VoiceNoteList() {
   //   userNotes: z.infer<typeof VoiceNote>[];
   //   userNoteCount: number;
   // };
+
   const userNotes: z.infer<typeof VoiceNote>[] = [];
   const userNoteCount = 0;
 

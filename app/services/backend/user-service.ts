@@ -1,8 +1,7 @@
-// import { useAuth } from "@clerk/remix";
 import { z } from "zod";
 import { getBackendURL } from "~/lib/dev";
 import { User } from "~/types/user-types";
-// todo
+
 export async function getUser(
   userId: string,
   token: string | null

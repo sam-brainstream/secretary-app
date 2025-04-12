@@ -2,6 +2,7 @@ import type { Route } from "./+types/home";
 
 import { AppHeader } from "~/components/features/app/app-header";
 import RecorderModeTabs from "~/components/features/recorder/recorder-mode-tabs";
+import { useNavigate } from "react-router";
 
 export function meta({}: Route.MetaArgs) {
   return [

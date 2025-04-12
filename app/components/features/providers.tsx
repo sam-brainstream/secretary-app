@@ -1,13 +1,17 @@
 import React from "react";
 import { SidebarProvider } from "../ui/sidebar";
-import { ClerkProvider } from "@clerk/react-router";
+import { TooltipProvider } from "../ui/tooltip";
 
 interface ProvidersProps {
   children: React.ReactNode;
 }
 
 const Providers: React.FC<ProvidersProps> = ({ children }) => {
-  return <SidebarProvider>{children}</SidebarProvider>;
+  return (
+    <TooltipProvider>
+      <SidebarProvider>{children}</SidebarProvider>
+    </TooltipProvider>
+  );
 };
 
 export default Providers;
