@@ -25,7 +25,7 @@ export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
       ref={ref}
       className={cn(
         className,
-        "flex items-center rounded-lg cursor-pointer shadow-sm border border-neutral-50 my-4"
+        "flex items-center rounded-lg cursor-pointer border border-2 border-neutral-100 my-4"
       )}
       onClick={() => setVoiceNote(note)} // Update the store with the selected note
     >

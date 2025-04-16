@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Delete, Mail, Pencil, Share2, Slack, Trash2 } from "lucide-react";
+import {
+  Delete,
+  Mail,
+  Pencil,
+  Share,
+  Share2,
+  Slack,
+  Trash2,
+} from "lucide-react";
 import { z } from "zod";
 import {
   ContextMenu,
@@ -66,37 +74,54 @@ export function VoiceNoteContextMenu({
     setIsDialogOpen(false);
   };
 
+  const menuItems = [
+    { icon: Pencil, label: "Rename" },
+    {
+      icon: Share,
+      label: "Export",
+      subItems: [
+        { icon: Mail, label: "Email" },
+        { icon: Slack, label: "Slack" },
+      ],
+    },
+    {
+      icon: Trash2,
+      label: "Delete",
+      className: "text-red-600 rounded-md",
+      onClick: () => deleteNote(note.id),
+    },
+  ];
+
   return (
     <>
       <ContextMenu>
         <ContextMenuTrigger>{children}</ContextMenuTrigger>
         <ContextMenuContent className="w-64 bg-neutral-50">
-          <ContextMenuItem>
-            <Pencil className="w-3 mr-1" /> Rename
-          </ContextMenuItem>
-          <ContextMenuSub>
-            <ContextMenuSubTrigger>
-              {" "}
-              <Share2 className="w-3 mr-1" /> Export
-            </ContextMenuSubTrigger>
-            <ContextMenuSubContent className="w-48 bg-neutral-50">
-              <ContextMenuItem>
-                <Mail className="w-3 mr-1" /> Email
+          {menuItems.map((item, index) =>
+            item.subItems ? (
+              <ContextMenuSub key={index}>
+                <ContextMenuSubTrigger>
+                  <item.icon className="w-3 mr-1" /> {item.label}
+                </ContextMenuSubTrigger>
+                <ContextMenuSubContent className="w-48 bg-neutral-50">
+                  {item.subItems.map((subItem, subIndex) => (
+                    <ContextMenuItem key={subIndex}>
+                      <subItem.icon className="w-3 mr-1" /> {subItem.label}
+                    </ContextMenuItem>
+                  ))}
+                </ContextMenuSubContent>
+              </ContextMenuSub>
+            ) : (
+              <ContextMenuItem
+                key={index}
+                className={item.className}
+                onClick={item.onClick}
+              >
+                <item.icon className="w-3 mr-1" /> {item.label}
               </ContextMenuItem>
-              <ContextMenuItem>
-                <Slack className="w-3 mr-1" />
-                Slack
-              </ContextMenuItem>
-            </ContextMenuSubContent>
-          </ContextMenuSub>
+            )
+          )}
           <ContextMenuSeparator />
-          <ContextMenuItem
-            className="text-red-600 rounded-md"
-            onClick={() => deleteNote(note.id)}
-          >
-            <Trash2 className="w-3 mr-1" />
-            Delete
-          </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
 

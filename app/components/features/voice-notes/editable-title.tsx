@@ -2,17 +2,12 @@ import React, { useState, useRef, useEffect, type ReactElement } from "react";
 import { cn } from "~/lib/utils";
 
 interface EditableProps {
-  /**
-   * Callback function to save the new text.
-   * @param newText - The updated text to be saved.
-   */
   onSave: (newText: string) => void;
-
-  /**
-   * A single React element that represents the text to be edited.
-   * This element's styling will be applied to the input when editing.
-   */
-  children: ReactElement;
+  children: ReactElement<{
+    onClick?: () => void;
+    className: string;
+    children: string;
+  }>;
 }
 
 /**
@@ -23,8 +18,11 @@ interface EditableProps {
  * @returns {JSX.Element} The rendered component.
  */
 export default function EditableTitle({ onSave, children }: EditableProps) {
-  // Extract the initial text from the children prop
-  const initialText = children.props.children as string;
+  const childElement = children as React.ReactElement<{
+    className: string;
+    children: string;
+  }>;
+  const initialText = childElement.props.children;
 
   // State to track if the component is in editing mode
   const [isEditing, setIsEditing] = useState(false);
@@ -52,6 +50,7 @@ export default function EditableTitle({ onSave, children }: EditableProps) {
    * Exits editing mode and saves the text if it has changed.
    */
   const handleBlur = () => {
+    console.log("fart");
     setIsEditing(false);
     if (currentText.trim().length === 0) {
       setCurrentText("Untitled");
@@ -82,10 +81,9 @@ export default function EditableTitle({ onSave, children }: EditableProps) {
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       className={cn(
-        children.props.className,
+        childElement.props.className,
         "w-full relative focus:outline-none bg-transparent resize-none overflow-none mb-[2px]"
       )}
-      style={children.props.style}
       placeholder={currentText.trim().length === 0 ? "Untitled" : undefined}
     />
   ) : (

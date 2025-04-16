@@ -41,14 +41,12 @@ export default function ActionResultContent({
   return (
     <div>
       {/* Inject custom styles into the component */}
-      <div dangerouslySetInnerHTML={{ __html: styles }} />
+      <div
+        dangerouslySetInnerHTML={{ __html: styles }}
+        className="ml-6 mr-10 text-left"
+      />
       {/* Render markdown content with ReactMarkdown and apply remarkGfm plugin */}
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        className={"ml-6 mr-10 text-left"}
-      >
-        {content}
-      </ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
     </div>
   );
 }

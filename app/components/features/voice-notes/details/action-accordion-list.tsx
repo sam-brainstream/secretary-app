@@ -1,3 +1,4 @@
+import { sortBy } from "lodash";
 import { z } from "zod";
 import {
   Accordion,
@@ -10,12 +11,17 @@ import { VoiceNoteToolbelt } from "./voice-note-tool-belt";
 
 import { Box, Wand } from "lucide-react";
 import { getBackendURL } from "~/lib/dev";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useLocalResultsStore } from "~/stores/use-local-results-store"; // Import the store
 import ActionResultContent from "./action-result-content";
 import ActionItemsTable from "../../actions/action-items-table";
 import useActionItemsStore from "~/stores/use-action-items-store";
+import { useMutation, useQueries } from "@tanstack/react-query";
+import { getUserPromptIds } from "~/services/backend/user-service";
+import { useAuth } from "~/stores/use-auth";
+import { getAllSmartActions } from "~/services/backend/smart-action-service";
+import { executeAction } from "~/services/backend/note-service";
 
 type ActionAccordionListProps = {
   actionResults: z.infer<typeof SmartActionResult>[];
@@ -26,75 +32,71 @@ export default function ActionAccordionList({
   actionResults,
   noteId,
 }: ActionAccordionListProps) {
-  // const {
-  //   allActions,
-  //   userPromptIds,
-  // }: {
-  //   allActions: z.infer<typeof SmartAction>[];
-  //   userPromptIds: string[];
-  // } = useLoaderData<typeof loader>();
+  const { userId, accessToken } = useAuth();
+  const [allActions, setAllActions] = useState<z.infer<typeof SmartAction>[]>(
+    []
+  );
+  const [userPromptIds, setUserPromptIds] = useState<string[]>([]);
 
-  // const { getToken } = useAuth();
+  const results = useQueries({
+    queries: [
+      {
+        queryKey: ["userPromptIds", userId, accessToken],
+        queryFn: () => getUserPromptIds(userId, accessToken),
+        enabled: !!accessToken && !!userId,
+        refetchOnWindowFocus: false,
+      },
+      {
+        queryKey: ["allSmartActions", userId, accessToken],
+        queryFn: () => getAllSmartActions(accessToken),
+        enabled: !!accessToken && !!userId,
+        staleTime: Infinity,
+        refetchOnWindowFocus: false,
+      },
+    ],
+  });
+
+  useEffect(() => {
+    setUserPromptIds(results[0].data || []);
+  }, [results[0]]);
+
+  useEffect(() => {
+    setAllActions(results[1].data || []);
+  }, [results[1]]);
 
   const { setActionContent, getActionContent } = useLocalResultsStore();
   const { getActionItemsByVoiceNoteId } = useActionItemsStore();
   const [hasGenerated, setHasGenerated] = useState(false);
 
-  // Filter and sort actions
+  // Create a set of action IDs that have already been used in the action results.
   const usedActionIds = new Set(actionResults.map((a) => a.action_id));
-  // const filteredActions = allActions
-  //   .filter(
-  //     (action) =>
-  //       !usedActionIds.has(action.id) && userPromptIds.includes(action.id)
-  //   )
-  //   .sort((a, b) =>
-  //     a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
-  //   );
 
-  // const sortedActionResults = [...actionResults].sort((a, b) =>
-  //   a.action_name.localeCompare(b.action_name, undefined, {
-  //     sensitivity: "base",
-  //   })
-  // );
+  // Filter all actions to find those that are not used and are included in the user's prompt IDs.
+  // Then, sort these actions alphabetically by their name in a case-insensitive manner.
+  const usedActions = sortBy(
+    allActions.filter(
+      (action) =>
+        !usedActionIds.has(action.id) && userPromptIds.includes(action.id)
+    ),
+    [(action) => action.name.toLowerCase()]
+  );
 
-  // const handleGenerateAction = async (action: z.infer<typeof SmartAction>) => {
-  //   const token = await getToken();
+  // Sort actions that have already been run before alphabetically by their action name
+  // in a case-insensitive manner.
+  const pastActionResults = sortBy(actionResults, [
+    (result) => result.action_name.toLowerCase(),
+  ]);
 
-  //   try {
-  //     const response = await fetch(
-  //       `${getBackendURL()}/note/${noteId}/action/${action.id}/execute`,
-  //       {
-  //         headers: {
-  //           Authorization: `Bearer ${token}`,
-  //         },
-  //       }
-  //     );
+  const mutation = executeAction(
+    noteId,
+    accessToken || "",
+    setActionContent,
+    setHasGenerated
+  );
 
-  //     if (!response.ok) {
-  //       throw new Error(
-  //         `Failed to execute action ${action.name} on note ${noteId}: ${response.statusText}`
-  //       );
-  //     }
-
-  //     const reader = response.body?.getReader();
-  //     if (!reader) {
-  //       throw new Error("Failed to get reader from response body.");
-  //     }
-
-  //     const decoder = new TextDecoder("utf-8");
-  //     let result = "";
-  //     while (true) {
-  //       const { done, value } = await reader.read();
-  //       if (done) break;
-  //       result += decoder.decode(value, { stream: true });
-  //       setActionContent(noteId, action.id, result);
-  //     }
-
-  //     setHasGenerated(true);
-  //   } catch (error) {
-  //     console.error("Error generating action:", error);
-  //   }
-  // };
+  const handleGenerateAction = (action: z.infer<typeof SmartAction>) => {
+    mutation.mutate(action);
+  };
 
   const [openItemId, setOpenItemId] = useState<string | null>(null);
 
@@ -105,43 +107,41 @@ export default function ActionAccordionList({
   return (
     <div className="overflow-y-scroll pb-96">
       <Accordion type="multiple" className="w-full">
-        {/* {sortedActionResults.map(
-          (action: z.infer<typeof SmartActionResult>) => {
-            return (
-              <AccordionItem value={action.id} key={action.action_id}>
-                <AccordionTrigger>
-                  <div className="flex items-center justify-center">
-                    <Box className="mr-1 h-5 w-5" /> {}
-                    <span className="text-red-800">{action.action_name}</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  {action.action_name == "Action Items" &&
-                  action.content.charAt(0) === "|" ? (
-                    <ActionItemsTable
-                      compact
-                      items={getActionItemsByVoiceNoteId(noteId)}
-                    />
-                  ) : (
-                    <ActionResultContent content={action.content} />
-                  )}
-                  <VoiceNoteToolbelt
-                    action={action}
-                    regenerate={() => {
-                      const matchingAction = allActions.find(
-                        (e) => e.name === action.action_name
-                      );
-                      if (matchingAction) {
-                        handleGenerateAction(matchingAction);
-                      }
-                    }}
+        {pastActionResults.map((action: z.infer<typeof SmartActionResult>) => {
+          return (
+            <AccordionItem value={action.id} key={action.action_id}>
+              <AccordionTrigger>
+                <div className="flex items-center justify-center">
+                  <Box className="mr-1 h-5 w-5" /> {}
+                  <span className="text-red-800">{action.action_name}</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                {action.action_name == "Action Items" &&
+                action.content.charAt(0) === "|" ? (
+                  <ActionItemsTable
+                    compact
+                    items={getActionItemsByVoiceNoteId(noteId)}
                   />
-                </AccordionContent>
-              </AccordionItem>
-            );
-          }
-        )}
-        {filteredActions.map((action: z.infer<typeof SmartAction>) => {
+                ) : (
+                  <ActionResultContent content={action.content} />
+                )}
+                <VoiceNoteToolbelt
+                  action={action}
+                  regenerate={() => {
+                    const matchingAction = allActions.find(
+                      (e) => e.name === action.action_name
+                    );
+                    if (matchingAction) {
+                      handleGenerateAction(matchingAction);
+                    }
+                  }}
+                />
+              </AccordionContent>
+            </AccordionItem>
+          );
+        })}
+        {usedActions.map((action: z.infer<typeof SmartAction>) => {
           const actionContent = getActionContent(noteId, action.id);
           return (
             <AccordionItem
@@ -173,7 +173,7 @@ export default function ActionAccordionList({
               </AccordionContent>
             </AccordionItem>
           );
-        })} */}
+        })}
       </Accordion>
     </div>
   );

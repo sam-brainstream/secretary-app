@@ -8,15 +8,15 @@ import { SmartAction } from "~/types/smart-action-types";
  * @returns {Promise<Array>} - A promise that resolves to an array of smart actions.
  */
 export async function getAllSmartActions(
-  token: string | null
+  accessToken: string | undefined
 ): Promise<z.infer<typeof SmartAction>[]> {
-  if (!token) {
+  if (!accessToken) {
     throw new Error(`Failed to getAllSmartActions: no token`);
   }
   try {
     const response = await fetch(`${getBackendURL()}/actions`, {
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     });
     if (!response.ok) {

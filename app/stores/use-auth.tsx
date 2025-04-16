@@ -29,6 +29,8 @@ export function useAuth() {
         setUser(session?.user ?? null);
         setIsSignedIn(!!session?.user);
         setLoading(false);
+        setAccessToken(session?.access_token);
+        setUserId(session?.user.id);
       }
     );
 

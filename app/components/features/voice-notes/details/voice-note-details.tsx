@@ -6,38 +6,44 @@ import ActionAccordionList from "./action-accordion-list";
 import EditableTitle from "../editable-title";
 import { useEffect, useState } from "react";
 import { getCompactDatetime, secondsToMinutes } from "~/lib/utils";
-import { getBackendURL } from "~/lib/dev";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useAuth } from "~/stores/use-auth";
+import { saveNoteTitle } from "~/services/backend/note-service";
 
 type VoiceNoteDetailsProps = {
   actions?: any;
 };
 
 export default function VoiceNoteDetails({}: VoiceNoteDetailsProps) {
+  const { accessToken } = useAuth();
   const { voiceNote, setVoiceNoteTitle } = useVoiceNoteStore();
-  // const { getToken } = useAuth();
-  const [title, setTitle] = useState(voiceNote?.title);
 
+  const [title, setTitle] = useState(voiceNote?.title);
   useEffect(() => {
     setTitle(voiceNote?.title);
   }, [voiceNote]);
 
+  const mutation = useMutation({
+    mutationFn: async (newTitle: string) => {
+      const noteId = voiceNote?.id;
+      if (accessToken && noteId) {
+        await saveNoteTitle(newTitle, noteId, accessToken);
+      }
+      return newTitle;
+    },
+    onSuccess: (newTitle: string) => {
+      console.log("setVoiceNoteTitle:", newTitle);
+      setVoiceNoteTitle(newTitle);
+    },
+  });
+
+  const handleTitleSave = (newTitle: string) => {
+    mutation.mutate(newTitle);
+  };
+
   if (!voiceNote) {
     return;
   }
-  const handleTitleSave = async (newTitle: string) => {
-    // const token = await getToken();
-    // await fetch(`${getBackendURL()}/note/${voiceNote.id}/update_field`, {
-    //   method: "PATCH",
-    //   headers: {
-    //     "Content-Type": "application/json",
-    //     Authorization: `Bearer ${token}`,
-    //   },
-    //   body: JSON.stringify({ title: newTitle }),
-    // });
-    console.log("setVoiceNoteTitle:", newTitle);
-    setVoiceNoteTitle(newTitle);
-    return;
-  };
 
   return (
     <div className="flex flex-col overflow-y-scroll h-full">
