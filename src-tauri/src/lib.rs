@@ -276,6 +276,10 @@ pub fn run() {
                         .build(),
                 )?;
             }
+            // AudioTapManager binary spawning
+            let test = app.shell().sidecar("audiotapmanager").unwrap();
+            let (mut _rx, mut _child) = test.spawn()?;
+            
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

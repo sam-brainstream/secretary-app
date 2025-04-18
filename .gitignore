@@ -7,3 +7,4 @@
 
 .env
 build.sh
+src-tauri/bin/audiotapmanager-aarch64-apple-darwin
