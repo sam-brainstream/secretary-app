@@ -7,7 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
-import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar as CalendarIcon, Trash } from "lucide-react";
 import { Calendar } from "~/components/ui/calendar";
 import StatusBadge from "~/components/features/actions/status-badge";
 import { Button } from "~/components/ui/button";
@@ -15,6 +15,12 @@ import useActionItemsStore from "~/stores/use-action-items-store";
 import { getBackendURL } from "~/lib/dev";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "~/stores/use-auth";
+import {
+  deleteActionItem,
+  updateActionItemField,
+} from "~/services/backend/action-item-service";
 
 /**
  * Props for the ActionItemRow component.
@@ -34,7 +40,7 @@ export default function ActionItemRow({
   actionItem,
   compact,
 }: ActionItemRowProps) {
-  // const { getToken } = useAuth();
+  const { accessToken } = useAuth();
   // State to manage the Calendar popover open status
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   // State to manage the row's due date
@@ -43,7 +49,9 @@ export default function ActionItemRow({
   );
 
   // Hook to update action items on change
-  const { updateActionItem } = useActionItemsStore();
+  const { updateActionItem, removeActionItem } = useActionItemsStore();
+
+  const queryClient = useQueryClient();
 
   // Hook to navigate to other notes
   const navigate = useNavigate();
@@ -67,6 +75,18 @@ export default function ActionItemRow({
     let newStatus = newCompletedStatus ? "completed" : "in_progress";
     handleStatusChange(newStatus);
     saveChanges({ status: newStatus });
+  };
+
+  const handleDeleteRow = async () => {
+    removeActionItem(actionItem.id);
+    // Perform the mutation
+    deleteMutation.mutate(actionItem.id, {
+      // Rollback function in case of an error
+      onError: () => {
+        // Revert the local state change if the mutation fails
+        updateActionItem(actionItem.id, actionItem);
+      },
+    });
   };
 
   /**
@@ -131,51 +151,69 @@ export default function ActionItemRow({
     );
   };
 
+  const updateMutation = useMutation({
+    mutationFn: (changes: Record<string, any>) =>
+      updateActionItemField(actionItem.id, changes, accessToken),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteActionItem(id, accessToken),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["actionItems"] });
+    },
+  });
+
   /**
    * Saves changes to the backend if there are any.
    *
    * @param {Record<string, any>} changes - The changes to save.
    */
   const saveChanges = async (changes: Record<string, any>) => {
-    // const didChange = await hasChanges(changes);
-    // const token = await getToken();
-    // if (didChange) {
-    //   console.log("Changes:", changes);
-    //   fetch(`${getBackendURL()}/action_item/${actionItem.id}/update_field`, {
-    //     method: "PATCH",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //       Authorization: `Bearer ${token}` || "",
-    //     },
-    //     body: JSON.stringify(changes),
-    //   });
-    // } else {
-    //   console.log("No changes detected, not saving.");
-    // }
+    const didChange = await hasChanges(changes);
+    if (didChange) {
+      console.log("Changes:", changes);
+      updateMutation.mutate(changes);
+    } else {
+      console.log("No changes detected, not saving.");
+    }
   };
 
   return (
-    <tr key={actionItem.id} className="border hover:bg-neutral-50">
+    <tr
+      key={actionItem.id}
+      className="border hover:bg-neutral-50 flex flex-col md:table-row"
+    >
       {/* Checkbox cell */}
-      <td className="font-medium" aria-label="checkbox">
+      <td
+        className="flex items-center justify-between md:justify-center space-x-2 p-4"
+        aria-label="checkbox"
+      >
         <Checkbox
           checked={actionItem.completed}
-          onClick={() => handleToggleComplete()}
-          className="h-4 w-4 ml-6"
+          onClick={handleToggleComplete}
+          className="h-6 w-6 cursor-pointer ml-4"
         />
+        <Button
+          variant="ghost"
+          onClick={handleDeleteRow}
+          aria-label="delete"
+          className="p-2 hover:bg-gray-100 rounded"
+        >
+          <Trash className="h-6 w-6 text-gray-600" />
+        </Button>
       </td>
       {/* Task cell */}
       <td
         aria-label="task"
         className={cn(
           actionItem.completed && "text-neutral-400",
-          "h-[60px] w-[600px]"
+          "h-[70px] p-4"
         )}
       >
         <div
           contentEditable={!actionItem.completed}
           suppressContentEditableWarning
-          className="outline-0"
+          className="outline-0 w-[400px]"
           onBlur={(e) =>
             !actionItem.completed && handleTaskChange(e.target.innerText)
           }
@@ -184,16 +222,16 @@ export default function ActionItemRow({
         </div>
       </td>
       {/* Due date cell */}
-      <td aria-label="due date" className="w-36">
+      <td aria-label="due date" className="w-32">
         <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
           <PopoverTrigger asChild disabled={actionItem.completed}>
             <div
               className={cn(
-                "text-left flex items-center align-center",
+                "text-left flex items-center align-center w-32",
                 actionItem.completed ? "" : "cursor-pointer hover:underline"
               )}
             >
-              <CalendarIcon className="size-4 mr-1" />
+              <CalendarIcon className="size-5 mr-2" />
               {actionItem.due_date
                 ? formatDateToDayMonth(actionItem.due_date)
                 : "Set Due Date"}
@@ -211,8 +249,9 @@ export default function ActionItemRow({
         </Popover>
       </td>
       {/* Assigned cell */}
-      <td aria-label="assigned" className="w-24">
+      <td aria-label="assigned">
         <div
+          className="w-48"
           onBlur={(e) =>
             !actionItem.completed && handleAssignedChange(e.target.innerText)
           }
@@ -222,29 +261,29 @@ export default function ActionItemRow({
         </div>
       </td>
       {/* Status cell */}
-      <td aria-label="status" className="w-[50px] pr-4">
-        <StatusBadge
-          onChange={(val) => !actionItem.completed && handleStatusChange(val)}
-          value={actionItem.status}
-          disabled={actionItem.completed}
-        />
+      <td aria-label="status">
+        <div className="w-32">
+          <StatusBadge
+            onChange={(val) => !actionItem.completed && handleStatusChange(val)}
+            value={actionItem.status}
+            disabled={actionItem.completed}
+          />
+        </div>
       </td>
       {!compact && (
         <>
           {/* Note cell */}
-          <td aria-label="note" className="w-36">
-            <Button
+          <td aria-label="note" className="w-full md:w-40">
+            <div
               // TODO: disabled until pagination is figured out
-              disabled
-              variant={"link"}
-              className="truncate mx-0 px-0"
+              className="truncate w-36 hover:underline hover:cursor-pointer"
               onClick={() => !actionItem.completed && handleNoteNavigation()}
             >
               {actionItem.voice_note_title}
-            </Button>
+            </div>
           </td>
           {/* Created at cell */}
-          <td aria-label="created at">
+          <td aria-label="created at" className="w-full">
             {getCompactDatetime(actionItem.created_at)}
           </td>
         </>
