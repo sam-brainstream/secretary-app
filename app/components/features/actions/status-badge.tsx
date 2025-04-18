@@ -17,12 +17,14 @@ interface StatusBadgeProps {
   value?: z.infer<typeof ActionItemStatus> | string;
   onChange?: (val: string | z.infer<typeof ActionItemStatus>) => void;
   disabled?: boolean;
+  className?: string; // Added className prop
 }
 
 export default function StatusBadge({
   value,
   onChange,
   disabled,
+  className, // Destructure className
 }: StatusBadgeProps) {
   const [position, setPosition] = useState("bottom");
   const [status, setStatus] = useState<z.infer<typeof ActionItemStatus>>(
@@ -69,13 +71,14 @@ export default function StatusBadge({
           className={cn(
             "w-24 hover:text-primary",
             currentItem?.bgColor,
-            currentItem?.textColor
+            currentItem?.textColor,
+            className // Apply the className prop
           )}
         >
           {currentItem && currentItem.title}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-24 bg-background">
+      <DropdownMenuContent className={cn("w-24 bg-background", className)}>
         <DropdownMenuRadioGroup value={position} onValueChange={setPosition}>
           {items.map((item) => {
             return (

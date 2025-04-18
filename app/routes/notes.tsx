@@ -18,20 +18,6 @@ export default function NotesPage() {
     queryFn: () => getAllUserNotes(userId, accessToken),
   });
 
-  // const { setNotes, setVoiceNoteCount, notes } = useVoiceNoteStore();
-
-  // useEffect(() => {
-  //   async function setUserNotes() {
-  //     const { notes: userNotes, totalCount: numUserNotes } =
-  //       await getAllUserNotes(userId, accessToken);
-  //     setNotes(userNotes);
-  //     setVoiceNoteCount(numUserNotes);
-  //   }
-  //   if (accessToken && userId) {
-  //     setUserNotes();
-  //   }
-  // }, [accessToken, userId, setNotes, setVoiceNoteCount]);
-
   return (
     <div>
       <AppHeader>Manage Notes</AppHeader>

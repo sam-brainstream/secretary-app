@@ -10,8 +10,9 @@ export default [
   layout("./layout.tsx", [
     route("new", "./routes/new.tsx"),
     route("notes", "./routes/notes.tsx"),
+    route("actions", "./routes/actions.tsx"),
     route("sign-in", "./routes/sign-in.$.tsx"),
+    route("prompts", "./routes/prompts.tsx"),
   ]),
   // route("actions", "./routes/actions.tsx"),
-  // route("prompts", "./routes/prompts.tsx"),
 ] satisfies RouteConfig;

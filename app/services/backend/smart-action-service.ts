@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getBackendURL } from "~/lib/dev";
+import type { ActionItem } from "~/types/action-item-types";
 import { SmartAction } from "~/types/smart-action-types";
 
 /**
@@ -32,5 +33,3 @@ export async function getAllSmartActions(
     return [];
   }
 }
-
-// TODO: there are two getAllSmartActions()
