@@ -13,6 +13,7 @@ const useActionItemsStore = create<{
   removeActionItem: (id: string) => void;
   setActionItems: (items: ActionItem[]) => void;
   getActionItemsByVoiceNoteId: (voiceNoteId: string) => ActionItem[];
+  getActionItem: (id: string) => ActionItem | undefined;
 }>((set, get) => ({
   actionItems: [],
   addActionItem: (item) =>
@@ -30,6 +31,7 @@ const useActionItemsStore = create<{
   setActionItems: (items) => set(() => ({ actionItems: items })),
   getActionItemsByVoiceNoteId: (voiceNoteId) =>
     get().actionItems.filter((item) => item.voice_note_id === voiceNoteId),
+  getActionItem: (id) => get().actionItems.find((item) => item.id === id),
 }));
 
 export default useActionItemsStore;

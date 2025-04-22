@@ -1,5 +1,5 @@
 // prompt-selector.tsx
-import { useMutation, useQueries } from "@tanstack/react-query";
+import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardFooter } from "~/components/ui/card";
@@ -15,6 +15,8 @@ import ClearPromptsButton from "./clear-prompts-button";
 
 export default function PromptSelector() {
   const { userId, accessToken } = useAuth();
+
+  const queryClient = useQueryClient();
 
   const [{ data: userPromptIdsData }, { data: allActionsData }] = useQueries({
     queries: [
@@ -75,6 +77,9 @@ export default function PromptSelector() {
         selectedPrompts,
         allActionsData || []
       ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["prompts"] });
+    },
   });
 
   const handleCategoryChange = (index: number) => {
@@ -135,7 +140,7 @@ export default function PromptSelector() {
             ))}
           </div>
         </CardFooter>
-        <div className="w-full justify-center flex mt-18">
+        <div className="w-full justify-center flex mt-6">
           <ClearPromptsButton
             className="w-108"
             selectedPrompts={selectedPrompts}

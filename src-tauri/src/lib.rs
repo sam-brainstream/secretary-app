@@ -202,11 +202,13 @@ fn untap_all() {
 
 #[tauri::command]
 fn start_recording() {
+    println!("Starting recording...");
     dispatch_command("START");
 }
 
 #[tauri::command]
 fn stop_recording() {
+    println!("Stopping recording...");
     dispatch_command("STOP");
 }
 

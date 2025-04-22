@@ -35,8 +35,8 @@ function getDaySuffix(day: number): string {
   }
 }
 
-export function getCompactDatetime(datetime: string): string {
-  const date = new Date(datetime);
+export function getCompactDatetime(datetime: string | Date): string {
+  const date = typeof datetime === "string" ? new Date(datetime) : datetime;
   const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const isAmericanTimeZone = userTimeZone.startsWith("America/");
   const options: Intl.DateTimeFormatOptions = {

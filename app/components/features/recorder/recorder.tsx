@@ -68,6 +68,9 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     setHasRecorded(false);
     try {
       const url = await getCombinedURL(); // Get the combined audio URL
+      console.log("Combined URL:", url);
+      console.log("User ID:", userId);
+      console.log("Access Token:", accessToken);
       await uploadAudio(url, userId || undefined, accessToken || undefined, ""); // Upload the audio
     } catch (error) {
       console.error("Error during upload:", error);

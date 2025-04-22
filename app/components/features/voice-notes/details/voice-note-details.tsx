@@ -6,7 +6,7 @@ import ActionAccordionList from "./action-accordion-list";
 import EditableTitle from "../editable-title";
 import { useEffect, useState } from "react";
 import { getCompactDatetime, secondsToMinutes } from "~/lib/utils";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "~/stores/use-auth";
 import { saveNoteTitle } from "~/services/backend/note-service";
 
@@ -17,6 +17,8 @@ type VoiceNoteDetailsProps = {
 export default function VoiceNoteDetails({}: VoiceNoteDetailsProps) {
   const { accessToken } = useAuth();
   const { voiceNote, setVoiceNoteTitle } = useVoiceNoteStore();
+
+  const queryClient = useQueryClient();
 
   const [title, setTitle] = useState(voiceNote?.title);
   useEffect(() => {
@@ -32,8 +34,8 @@ export default function VoiceNoteDetails({}: VoiceNoteDetailsProps) {
       return newTitle;
     },
     onSuccess: (newTitle: string) => {
-      console.log("setVoiceNoteTitle:", newTitle);
       setVoiceNoteTitle(newTitle);
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
     },
   });
 

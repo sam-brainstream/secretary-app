@@ -1,26 +1,24 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Calendar as CalendarIcon, Trash } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router";
 import { z } from "zod";
-import { ActionItem, ActionItemStatus } from "~/types/action-item-types";
+import StatusBadge from "~/components/features/actions/status-badge";
+import { Button } from "~/components/ui/button";
+import { Calendar } from "~/components/ui/calendar";
 import { Checkbox } from "~/components/ui/checkbox";
-import { cn, formatDateToDayMonth, getCompactDatetime } from "~/lib/utils";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
-import { Calendar as CalendarIcon, Trash } from "lucide-react";
-import { Calendar } from "~/components/ui/calendar";
-import StatusBadge from "~/components/features/actions/status-badge";
-import { Button } from "~/components/ui/button";
-import useActionItemsStore from "~/stores/use-action-items-store";
-import { getBackendURL } from "~/lib/dev";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "~/stores/use-auth";
+import { cn, formatDateToDayMonth, getCompactDatetime } from "~/lib/utils";
 import {
   deleteActionItem,
   updateActionItemField,
 } from "~/services/backend/action-item-service";
+import { useAuth } from "~/stores/use-auth";
+import { ActionItem, ActionItemStatus } from "~/types/action-item-types";
 
 /**
  * Props for the ActionItemRow component.
@@ -28,6 +26,7 @@ import {
 interface ActionItemRowProps {
   actionItem: z.infer<typeof ActionItem>;
   compact: boolean;
+  onDelete: (id: string) => void;
 }
 
 /**
@@ -39,20 +38,32 @@ interface ActionItemRowProps {
 export default function ActionItemRow({
   actionItem,
   compact,
+  onDelete,
 }: ActionItemRowProps) {
-  const { accessToken } = useAuth();
+  const snapShotActionItem = { ...actionItem };
   // State to manage the Calendar popover open status
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+
+  const [isCompleted, setIsCompleted] = useState(actionItem.completed);
+  const [task, setTask] = useState(actionItem.content);
   // State to manage the row's due date
-  const [date, setDate] = useState<Date | undefined>(
+  const [dueDate, setDueDate] = useState<Date | undefined>(
     new Date(actionItem.due_date)
   );
+  const [assignedTo, setAssignedTo] = useState(actionItem.assigned_to);
+  const [status, setStatus] = useState<z.infer<typeof ActionItemStatus>>(
+    actionItem.status as z.infer<typeof ActionItemStatus>
+  );
 
-  // Hook to update action items on change
-  const { updateActionItem, removeActionItem } = useActionItemsStore();
+  // Constants that do not need state as they will never change
+  const voiceNoteTitle = actionItem.voice_note_title;
+  const voiceNoteId = actionItem.voice_note_id;
+  const date: Date | undefined = actionItem.created_at
+    ? new Date(actionItem.created_at)
+    : undefined;
 
+  const { accessToken } = useAuth();
   const queryClient = useQueryClient();
-
   // Hook to navigate to other notes
   const navigate = useNavigate();
 
@@ -64,29 +75,53 @@ export default function ActionItemRow({
   };
 
   /**
-   * Toggles the completion status of the action item.
+   * Checks if there are any changes between the current and initial state.
+   * This is used to only issue updates when needed.
+   *
+   * @param {Record<string, any>} changes - The changes to check.
+   * @returns {boolean} - True if there are changes, false otherwise.
    */
-  const handleToggleComplete = async () => {
-    const newCompletedStatus = !actionItem.completed;
-    updateActionItem(actionItem.id, { completed: newCompletedStatus });
-    saveChanges({ completed: newCompletedStatus });
-
-    // Determine the new status based on completion
-    let newStatus = newCompletedStatus ? "completed" : "in_progress";
-    handleStatusChange(newStatus);
-    saveChanges({ status: newStatus });
+  const hasChanges = async (changes: Record<string, any>): Promise<boolean> => {
+    return Object.keys(changes).some(
+      (key) => changes[key] !== (snapShotActionItem as any)[key]
+    );
   };
 
-  const handleDeleteRow = async () => {
-    removeActionItem(actionItem.id);
-    // Perform the mutation
-    deleteMutation.mutate(actionItem.id, {
-      // Rollback function in case of an error
-      onError: () => {
-        // Revert the local state change if the mutation fails
-        updateActionItem(actionItem.id, actionItem);
-      },
-    });
+  /**
+   * Saves changes to the backend if there are any.
+   *
+   * @param {Record<string, any>} changes - The changes to save.
+   */
+  const saveChanges = async (changes: Record<string, any>) => {
+    updateMutation.mutate(changes);
+  };
+
+  const updateMutation = useMutation({
+    onMutate: (changes: Record<string, any>) => {
+      console.log("Mutating with changes:", changes);
+    },
+    mutationFn: async (changes: Record<string, any>) => {
+      console.time("updateActionItemField");
+      const result = await updateActionItemField(
+        actionItem.id,
+        changes,
+        accessToken
+      );
+      console.timeEnd("updateActionItemField");
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["actionItems"] });
+    },
+  });
+
+  /**
+   * Handles changes to the completion status.
+   */
+  const handleCompletionChange = () => {
+    const newCompletionStatus = !isCompleted;
+    saveChanges({ completed: newCompletionStatus });
+    setIsCompleted(newCompletionStatus);
   };
 
   /**
@@ -95,7 +130,7 @@ export default function ActionItemRow({
    * @param {string} newName - The new name to assign.
    */
   const handleAssignedChange = async (newName: string) => {
-    updateActionItem(actionItem.id, { assigned_to: newName });
+    setAssignedTo(newName);
     saveChanges({ assigned_to: newName });
   };
 
@@ -105,11 +140,9 @@ export default function ActionItemRow({
    * @param {Date} newDate - The new due date.
    */
   const handleDueDateChange = async (newDate: Date) => {
-    const updatedDueDate = newDate.toISOString();
-    updateActionItem(actionItem.id, { due_date: updatedDueDate });
-    saveChanges({ due_date: newDate });
-    setDate(newDate);
+    setDueDate(newDate);
     setIsPopoverOpen(false);
+    saveChanges({ due_date: newDate });
   };
 
   /**
@@ -118,80 +151,46 @@ export default function ActionItemRow({
    * @param {string} task - The new task content.
    */
   const handleTaskChange = async (task: string) => {
-    const updatedContent = { content: task };
-    updateActionItem(actionItem.id, updatedContent);
-    saveChanges(updatedContent);
+    setTask(task);
+    saveChanges({ content: task });
   };
 
   /**
-   * Updates the status of the action item.
+   * Updates the status for the action item.
    *
    * @param {string} newStatus - The new status.
    */
-  const handleStatusChange = async (
-    newStatus: z.infer<typeof ActionItemStatus> | string
-  ) => {
-    const updatedStatus = { status: newStatus };
-    updateActionItem(actionItem.id, updatedStatus);
-    saveChanges(updatedStatus);
+  const handleStatusChange = (newStatus: string) => {
+    setStatus(newStatus as z.infer<typeof ActionItemStatus>);
+    saveChanges({ status: newStatus });
   };
-
-  // Assume initialActionItem is set when the component mounts or when the action item is fetched
-  const initialActionItem = { ...actionItem };
 
   /**
-   * Checks if there are any changes between the current and initial state.
+   * Deletes the row and invalidates our cache.
    *
-   * @param {Record<string, any>} changes - The changes to check.
-   * @returns {boolean} - True if there are changes, false otherwise.
+   *
    */
-  const hasChanges = async (changes: Record<string, any>): Promise<boolean> => {
-    return Object.keys(changes).some(
-      (key) => changes[key] !== (initialActionItem as any)[key]
-    );
+  const handleDeleteRow = () => {
+    onDelete(actionItem.id);
+    deleteActionItem(actionItem.id, accessToken);
   };
 
-  const updateMutation = useMutation({
-    mutationFn: (changes: Record<string, any>) =>
-      updateActionItemField(actionItem.id, changes, accessToken),
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteActionItem(id, accessToken),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["actionItems"] });
-    },
-  });
-
-  /**
-   * Saves changes to the backend if there are any.
-   *
-   * @param {Record<string, any>} changes - The changes to save.
-   */
-  const saveChanges = async (changes: Record<string, any>) => {
-    const didChange = await hasChanges(changes);
-    if (didChange) {
-      console.log("Changes:", changes);
-      updateMutation.mutate(changes);
-    } else {
-      console.log("No changes detected, not saving.");
-    }
-  };
+  console.log("due date:", dueDate);
 
   return (
     <tr
       key={actionItem.id}
-      className="border hover:bg-neutral-50 flex flex-col md:table-row"
+      className="border hover:bg-neutral-50 w-full table-row"
     >
       {/* Checkbox cell */}
       <td
-        className="flex items-center justify-between md:justify-center space-x-2 p-4"
+        className="w-[10%] p-4 flex items-center justify-between space-x-2"
         aria-label="checkbox"
       >
         <Checkbox
-          checked={actionItem.completed}
-          onClick={handleToggleComplete}
-          className="h-6 w-6 cursor-pointer ml-4"
+          checked={isCompleted}
+          onClick={handleCompletionChange}
+          className="h-6 w-6 cursor-pointer"
         />
         <Button
           variant="ghost"
@@ -202,89 +201,94 @@ export default function ActionItemRow({
           <Trash className="h-6 w-6 text-gray-600" />
         </Button>
       </td>
+
       {/* Task cell */}
       <td
         aria-label="task"
-        className={cn(
-          actionItem.completed && "text-neutral-400",
-          "h-[70px] p-4"
-        )}
+        className={cn(isCompleted && "text-neutral-400", "w-[25%] p-4")}
       >
         <div
           contentEditable={!actionItem.completed}
           suppressContentEditableWarning
-          className="outline-0 w-[400px]"
+          className="outline-0 w-full px-2"
           onBlur={(e) =>
             !actionItem.completed && handleTaskChange(e.target.innerText)
           }
         >
-          {actionItem.content}
+          {task}
         </div>
       </td>
+
       {/* Due date cell */}
-      <td aria-label="due date" className="w-32">
+      <td aria-label="due date" className="w-[15%] px-2">
         <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
           <PopoverTrigger asChild disabled={actionItem.completed}>
             <div
               className={cn(
-                "text-left flex items-center align-center w-32",
+                "text-left flex items-center w-full",
                 actionItem.completed ? "" : "cursor-pointer hover:underline"
               )}
             >
               <CalendarIcon className="size-5 mr-2" />
-              {actionItem.due_date
-                ? formatDateToDayMonth(actionItem.due_date)
+              {dueDate && !isNaN(dueDate.getTime())
+                ? formatDateToDayMonth(dueDate)
                 : "Set Due Date"}
             </div>
           </PopoverTrigger>
           <PopoverContent className="bg-white">
             <Calendar
               className="bg-white"
-              onDayClick={(e) =>
-                !actionItem.completed && handleDueDateChange(e)
-              }
-              selected={date}
+              disabled={actionItem.completed}
+              onDayClick={(e) => handleDueDateChange(e)}
+              selected={dueDate}
             />
           </PopoverContent>
         </Popover>
       </td>
+
       {/* Assigned cell */}
-      <td aria-label="assigned">
+      <td aria-label="assigned" className="w-[15%] px-2">
         <div
-          className="w-48"
+          className="w-full"
           onBlur={(e) =>
             !actionItem.completed && handleAssignedChange(e.target.innerText)
           }
           contentEditable={!actionItem.completed}
         >
-          {actionItem.assigned_to}
+          {assignedTo}
         </div>
       </td>
+
       {/* Status cell */}
-      <td aria-label="status">
-        <div className="w-32">
+      <td aria-label="status" className="w-[10%] px-2">
+        <div className="w-full">
           <StatusBadge
-            onChange={(val) => !actionItem.completed && handleStatusChange(val)}
-            value={actionItem.status}
-            disabled={actionItem.completed}
+            onChange={(val) => {
+              if (!actionItem.completed && typeof val === "string") {
+                handleStatusChange(val);
+              }
+            }}
+            value={status}
+            disabled={isCompleted}
           />
         </div>
       </td>
+
       {!compact && (
         <>
           {/* Note cell */}
-          <td aria-label="note" className="w-full md:w-40">
+          <td aria-label="note" className="w-[15%] px-2">
             <div
-              // TODO: disabled until pagination is figured out
-              className="truncate w-36 hover:underline hover:cursor-pointer"
+              className="truncate w-full hover:underline hover:cursor-pointer"
               onClick={() => !actionItem.completed && handleNoteNavigation()}
             >
-              {actionItem.voice_note_title}
+              {voiceNoteTitle}
             </div>
           </td>
+
           {/* Created at cell */}
-          <td aria-label="created at" className="w-full">
-            {getCompactDatetime(actionItem.created_at)}
+          <td aria-label="created at" className="w-[10%] px-2">
+            {date && getCompactDatetime(date)}
           </td>
         </>
       )}

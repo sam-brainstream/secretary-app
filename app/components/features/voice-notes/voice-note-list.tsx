@@ -1,16 +1,11 @@
-import { useEffect, useRef, useState, useCallback, Suspense } from "react";
-import { z } from "zod";
-import { VoiceNote } from "~/types/voice-note-types";
-import { VoiceNoteCard } from "./voice-note-card";
-import VoiceNoteListSkeleton from "./voice-note-list-skeleton";
-import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { cn } from "~/lib/utils";
+import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
+import { VoiceNoteCard } from "./voice-note-card";
 import { VoiceNoteContextMenu } from "./voice-note-context-menu";
 // import VoiceNoteListPagination from "./voice-note-list-pagination";
-import { getBackendURL } from "~/lib/dev";
-import { useAuth } from "~/stores/use-auth";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getAllUserNotes } from "~/services/backend/user-service";
+import { useAuth } from "~/stores/use-auth";
 
 export function VoiceNoteList() {
   const { accessToken, userId } = useAuth();

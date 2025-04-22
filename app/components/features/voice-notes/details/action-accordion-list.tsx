@@ -22,6 +22,7 @@ import { getUserPromptIds } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 import { getAllSmartActions } from "~/services/backend/smart-action-service";
 import { executeAction } from "~/services/backend/note-service";
+import { Link, useNavigate } from "react-router";
 
 type ActionAccordionListProps = {
   actionResults: z.infer<typeof SmartActionResult>[];
@@ -37,6 +38,8 @@ export default function ActionAccordionList({
     []
   );
   const [userPromptIds, setUserPromptIds] = useState<string[]>([]);
+
+  const navigate = useNavigate();
 
   const results = useQueries({
     queries: [
@@ -95,7 +98,11 @@ export default function ActionAccordionList({
   );
 
   const handleGenerateAction = (action: z.infer<typeof SmartAction>) => {
-    mutation.mutate(action);
+    mutation.mutate(action, {
+      onSuccess: () => {
+        console.log(`Action ${action.name} generated successfully.`);
+      },
+    });
   };
 
   const [openItemId, setOpenItemId] = useState<string | null>(null);
@@ -103,6 +110,17 @@ export default function ActionAccordionList({
   const handleAccordionToggle = (id: string) => {
     setOpenItemId((prevId) => (prevId === id ? null : id));
   };
+
+  if (usedActionIds.size + userPromptIds.length === 0) {
+    return (
+      <div className="text-sm mt-2">
+        🌱 No prompts selected.{" "}
+        <Link className="text-blue-500 hover:underline" to={"/prompts"}>
+          Click here to add them.
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="overflow-y-scroll pb-96">

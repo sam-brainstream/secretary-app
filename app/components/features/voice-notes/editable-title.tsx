@@ -50,7 +50,6 @@ export default function EditableTitle({ onSave, children }: EditableProps) {
    * Exits editing mode and saves the text if it has changed.
    */
   const handleBlur = () => {
-    console.log("fart");
     setIsEditing(false);
     if (currentText.trim().length === 0) {
       setCurrentText("Untitled");
