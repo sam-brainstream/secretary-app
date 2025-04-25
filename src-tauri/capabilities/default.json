@@ -13,6 +13,7 @@
     "oauth:allow-start",
     "oauth:allow-cancel",
     "store:default",
-    "store:default"
+    "store:default",
+    "shell:default"
   ]
 }
