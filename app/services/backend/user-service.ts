@@ -76,14 +76,18 @@ export const getUserPromptIds = async (
  */
 export const getAllUserNotes = async (
   userId: string | undefined,
-  accessToken: string | undefined
+  accessToken: string | undefined,
+  startAfterNoteId?: string | undefined
 ): Promise<{ notes: z.infer<typeof VoiceNote>[]; totalCount: number }> => {
   try {
-    const response = await fetch(`${getBackendURL()}/user/${userId}/notes/`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
+    const response = await fetch(
+      `${getBackendURL()}/user/${userId}/notes?start_after=${startAfterNoteId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
     if (!response.ok) {
       throw new Error(`Failed to fetch notes: ${response.statusText}`);
     }
