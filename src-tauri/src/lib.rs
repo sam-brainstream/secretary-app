@@ -5,11 +5,11 @@ use std::os::unix::net::UnixStream;
 use tauri::Error as TauriError;
 
 use tauri_plugin_shell::ShellExt;
+use tauri_plugin_shell::process::{CommandEvent, Command};
 
 use reqwest::blocking::{self, multipart}; // Use blocking's multipart
 
 use tokio::fs;
-
 
 
 #[tauri::command(async)]
@@ -279,8 +279,12 @@ pub fn run() {
                 )?;
             }
             // AudioTapManager binary spawning
-            let test = app.shell().sidecar("audiotapmanager").unwrap();
-            let (mut _rx, mut _child) = test.spawn()?;
+            let tap_car_enabled = true;
+            if tap_car_enabled{
+                let test = app.shell().sidecar("audiotapmanager").unwrap();
+                let (mut _rx, mut _child) = test.spawn()?;
+            }
+
             
             Ok(())
         })
