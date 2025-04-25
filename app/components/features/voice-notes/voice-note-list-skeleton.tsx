@@ -17,10 +17,14 @@ function VoiceNoteCardSkeleton() {
   );
 }
 
-export default function VoiceNoteListSkeleton() {
+export default function VoiceNoteListSkeleton({
+  count = 3,
+}: {
+  count?: number;
+}) {
   return (
     <div className="flex shrink-0 flex-col">
-      {[...Array(3)].map((_, index) => (
+      {[...Array(count)].map((_, index) => (
         <div key={index} className="w-full mb-4">
           <Skeleton className="h-6 w-1/4 mb-2" />
           <VoiceNoteCardSkeleton />
