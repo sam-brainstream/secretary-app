@@ -1,0 +1,24 @@
+# Save as audiotapmanager-aarch64-apple-darwin.app/Contents/Info.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key>
+  <string>audiotapmanager-aarch64-apple-darwin</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.secretary.audiotapmanager</string>
+  <key>CFBundleName</key>
+  <string>AudioTapManager</string>
+  <key>CFBundleVersion</key>
+  <string>1.0</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>This app needs mic access.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>This app captures system audio.</string>
+  <key>LSBackgroundOnly</key>
+  <true/>
+</dict>
+</plist>
+

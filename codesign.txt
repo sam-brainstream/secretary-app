@@ -1,0 +1,10 @@
+codesigning app: 
+
+- codesign --deep --force --verify --verbose --sign "Developer ID Application: Secretary Corporation (DCU4FRZ7A4)" ~/Desktop/Secretary.app
+
+- codesign --deep --force --verify --verbose --sign "Developer ID Application: Secretary Corporation (DCU3FRZ7A4)" audiotapmanager-aarch64-apple-darwin 
+
+notarize app: 
+
+- xcrun notarytool store-credentials "001SecretaryAPIProfile" --apple-id "nick@secretary.so" --team-id "DCU3FRZ7A4" --key-id "QRJXFDB2CN" --private-key-file "~/Downloads/appstore_key.p8"
+
