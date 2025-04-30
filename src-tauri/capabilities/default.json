@@ -2,18 +2,35 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "enables the default permissions",
-  "windows": [
-    "main"
-  ],
+  "windows": ["main"],
   "permissions": [
     "core:default",
-    "shell:default",
     "fs:default",
     "upload:default",
     "oauth:allow-start",
     "oauth:allow-cancel",
     "store:default",
-    "store:default",
-    "shell:default"
+    "shell:default",
+    "shell:allow-spawn",
+    {
+      "identifier": "shell:allow-spawn",
+      "allow": [
+        {
+          "name": "bin/audiotapmanager",
+          "cmd": "audiotapmanager",
+          "sidecar": true
+        }
+      ]
+    },
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "lsof",
+          "cmd": "lsof",
+          "args": ["-U", "|", "grep", "audio_tap_server_socket"]
+        }
+      ]
+    }
   ]
 }

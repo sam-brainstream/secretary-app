@@ -6,6 +6,7 @@ use tauri::Error as TauriError;
 
 use tauri_plugin_shell::ShellExt;
 use tauri_plugin_shell::process::{CommandEvent, Command};
+use tauri::{AppHandle, Emitter};
 
 use reqwest::blocking::{self, multipart}; // Use blocking's multipart
 
@@ -18,7 +19,10 @@ async fn upload_audio(
     note_id: String,
     user_id: String,
     token: String,
+    app: AppHandle,
 ) -> Result<String, String> {
+    println!("Parameters - file_path: {}, note_id: {}, user_id: {}, token: {}", file_path, note_id, user_id, token);
+    let _ = app.emit("upload-result", "Starting to upload audio...").unwrap();
     let result = tokio::task::spawn_blocking(move || {
         use std::time::Instant;
 
@@ -91,7 +95,6 @@ async fn upload_audio(
     })
     .await
     .map_err(|e| format!("Task join error: {:?}", e))?;
-
     result
 }
 
@@ -132,8 +135,8 @@ async fn get_combined_url() -> Result<String, String> {
 }
 
 #[tauri::command]
-fn get_recording_url() -> String {
-    let command = "GET_RECORDING_URL";
+fn get_system_recording_url() -> String {
+    let command = "GET_SYSTEM_RECORDING_URL";
     let mut stream: UnixStream = get_unix_stream();
     // Send the command.
     let _ = stream.write_all(command.as_bytes());
@@ -259,7 +262,11 @@ fn get_unix_stream() -> UnixStream {
         Ok(stream) => stream,
         Err(e) => {
             eprintln!("Failed to connect to Unix socket: {}", e);
-            panic!("Exiting due to Unix socket connection failure");
+            // Handle the error gracefully by creating a dummy UnixStream
+            // or returning a default value that won't cause a panic.
+            // Here, we will create a pair of connected UnixStream for fallback.
+            let (stream, _) = UnixStream::pair().expect("Failed to create fallback UnixStream");
+            stream
         }
     }
 }
@@ -278,8 +285,8 @@ pub fn run() {
                         .build(),
                 )?;
             }
-            // AudioTapManager binary spawning
-            let tap_car_enabled = true;
+            // AudioTapManager binary spawning in lib.rs
+            let tap_car_enabled = false;
             if tap_car_enabled{
                 let test = app.shell().sidecar("audiotapmanager").unwrap();
                 let (mut _rx, mut _child) = test.spawn()?;
@@ -296,7 +303,7 @@ pub fn run() {
             get_system_pids,
             tap_all,
             untap_all,
-            get_recording_url,
+            get_system_recording_url,
             get_recording_dir,
             start_recording,
             stop_recording,
