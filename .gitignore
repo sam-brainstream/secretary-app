@@ -9,5 +9,5 @@
 .env.production
 build-notarize.sh
 build.sh
-src-tauri/bin/audiotapmanager.zip
 notarize.sh
+src-tauri/bin/audiotapmanager.zip
