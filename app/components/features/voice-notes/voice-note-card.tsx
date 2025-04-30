@@ -26,15 +26,15 @@ export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
       ref={ref}
       className={cn(
         className,
-        "flex items-center rounded-lg cursor-pointer border border-2 border-neutral-100 my-4"
+        "flex items-center rounded-lg cursor-pointer border border-1 shadow-xs border-neutral-100 my-4"
       )}
       onClick={() => setVoiceNote(note)} // Update the store with the selected note
     >
       <div className="m-4">
-        <Mic className="h-12 w-12 text-stone-600 rounded-full p-2 border border-stone-50 border-2" />
+        <Mic className="h-11 w-11 text-stone-600 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2" />
       </div>
       <div className="flex flex-col pr-4 py-3 w-full">
-        <div className="truncate font-bold ellipsis">{note.title}</div>
+        <div className="truncate font-medium ellipsis">{note.title}</div>
         <div
           className={cn("text-sm flex items-center", isCompact && "text-xs")}
         >
@@ -43,11 +43,11 @@ export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
           ) : (
             <Sun className="mr-1 text-xs w-3" />
           )}
-          <span className="whitespace-nowrap">
+          <span className="whitespace-nowrap font-light">
             {getCompactDatetime(note.created_at)}
           </span>
 
-          <Hourglass className="ml-2 mr-1 text-xs w-3" />
+          <Hourglass className="ml-2 mr-1 text-xs w-3 font-light" />
           <span className="text-md">
             {durationInMinutes} minute{Number(durationInMinutes) > 1 ? "s" : ""}
           </span>
