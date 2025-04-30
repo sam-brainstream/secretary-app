@@ -30,7 +30,8 @@
     "icon": ["icons/824x824.png"],
     "macOS": {
       "entitlements": "src-tauri/Entitlements.plist",
-      "minimumSystemVersion": "14.2"
+      "minimumSystemVersion": "14.2",
+      "hardenedRuntime": true
     }
   }
 }

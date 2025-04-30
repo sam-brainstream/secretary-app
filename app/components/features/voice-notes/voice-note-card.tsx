@@ -26,15 +26,17 @@ export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
       ref={ref}
       className={cn(
         className,
-        "flex items-center rounded-lg cursor-pointer border border-1 shadow-xs border-neutral-100 my-4"
+        "flex flex-col sm:flex-row items-center rounded-lg cursor-pointer border border-1 shadow-xs border-neutral-100 my-4"
       )}
       onClick={() => setVoiceNote(note)} // Update the store with the selected note
     >
-      <div className="m-4">
+      <div className="m-4 flex-shrink-0">
         <Mic className="h-11 w-11 text-stone-600 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2" />
       </div>
       <div className="flex flex-col pr-4 py-3 w-full">
-        <div className="truncate font-medium ellipsis">{note.title}</div>
+        <div className={cn("truncate font-medium", isCompact && "text-sm")}>
+          {note.title}
+        </div>
         <div
           className={cn("text-sm flex items-center", isCompact && "text-xs")}
         >

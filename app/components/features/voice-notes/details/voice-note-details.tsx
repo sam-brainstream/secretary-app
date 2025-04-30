@@ -51,7 +51,7 @@ export default function VoiceNoteDetails({}: VoiceNoteDetailsProps) {
     <div className="flex flex-col overflow-y-scroll h-full">
       <header className="w-full">
         <EditableTitle onSave={handleTitleSave}>
-          <h1 className="text-2xl font-bold mb-2">{title}</h1>
+          <h1 className="text-2xl font-medium mb-2">{title}</h1>
         </EditableTitle>
         <div className="flex flex-row text-sm gap-4">
           <div className="flex items-center justify-center text-center">

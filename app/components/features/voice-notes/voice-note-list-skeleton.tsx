@@ -18,7 +18,7 @@ function VoiceNoteCardSkeleton() {
 }
 
 export default function VoiceNoteListSkeleton({
-  count = 3,
+  count,
   hasTitle = true,
 }: {
   count?: number;

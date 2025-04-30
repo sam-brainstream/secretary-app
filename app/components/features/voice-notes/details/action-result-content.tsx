@@ -39,7 +39,7 @@ export default function ActionResultContent({
   console.log(content);
 
   return (
-    <div>
+    <div className="ml-5">
       {/* Inject custom styles into the component */}
       <div
         dangerouslySetInnerHTML={{ __html: styles }}

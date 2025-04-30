@@ -67,31 +67,52 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
 
   /**
    * Handles the submission of the recorded audio.
-   * Uploads the audio to the server and navigates to the notes page.
+   * This function is responsible for uploading the recorded audio to the server.
+   * It first retrieves the combined audio URL, then checks if all necessary
+   * information (URL, User ID, Access Token) is available before proceeding
+   * with the upload. If successful, it updates the loading state and logs
+   * the success message. In case of failure, it logs an error message.
+   * Finally, it displays a toast notification and navigates to the notes page.
    */
   const handleSubmit = async () => {
-    // const token = await getToken();
+    // Reset the recorded state to false as the submission process begins
     setHasRecorded(false);
     try {
-      const url = await getCombinedURL(); // Get the combined audio URL
+      // Retrieve the combined audio URL
+      const url = await getCombinedURL();
       console.log("Combined URL:", url);
       console.log("User ID:", userId);
+
+      // Check if URL, User ID, and Access Token are available
       if (url && userId && accessToken) {
+        // Set the note loading state to true to indicate the upload process
         setIsNoteLoading(true);
-        await uploadAudio(url, userId, accessToken, "").then(() => {
-          setIsNoteLoading(false);
-          console.log("Audio uploaded successfully");
-        }); // Upload the audio
+
+        // Upload the audio using the provided URL, User ID, and Access Token
+        uploadAudio(url, userId, accessToken, "")
+          .then(() => {
+            console.log("Audio uploaded successfully");
+          })
+          .catch((e) => {
+            console.error("Error in uploadAudio for audio upload", e);
+          })
+          .finally(() => {
+            setIsNoteLoading(false);
+          });
       } else {
+        // Log an error if any required information is missing
         console.error(
           "Submission failed: URL, User ID, or Access Token is missing."
         );
       }
     } catch (error) {
+      // Log any errors that occur during the upload process
       console.error("Error during upload:", error);
     }
-    toast("Recording submitted."); // Show success message
-    navigate("/notes"); // Redirect to notes page
+    // Display a success message to the user
+    toast("Recording submitted.");
+    // Redirect the user to the notes page
+    navigate("/notes");
   };
 
   /**
