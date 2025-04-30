@@ -8,6 +8,6 @@
 .env
 .env.production
 build-notarize.sh
-notarize.sh
 build.sh
-src-tauri/bin/audiotapmanager-aarch64-apple-darwin
+src-tauri/bin/audiotapmanager.zip
+notarize.sh
