@@ -24,8 +24,7 @@ export default function PromptSelector() {
         queryKey: ["userPromptIds", userId, accessToken],
         queryFn: () => getUserPromptIds(userId, accessToken),
         enabled: !!accessToken && !!userId,
-        staleTime: Infinity,
-        refetchOnWindowFocus: false,
+        refetchOnWindowFocus: true,
       },
       {
         queryKey: ["allSmartActions", userId, accessToken],
@@ -78,7 +77,7 @@ export default function PromptSelector() {
         allActionsData || []
       ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["prompts"] });
+      queryClient.invalidateQueries({ queryKey: ["userPromptIds"] });
     },
   });
 

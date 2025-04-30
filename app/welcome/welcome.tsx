@@ -3,15 +3,33 @@ import logoDark from "./logo-dark.svg";
 import logoLight from "./logo-light.svg";
 import { useNavigate } from "react-router";
 import logo from "public/logo.webp";
+import { getBackendURL, getEnvironment } from "~/lib/dev";
+import { Button } from "~/components/ui/button";
+import { Command } from "@tauri-apps/plugin-shell";
+import { useEffect } from "react";
 
 export function Welcome() {
   const navigate = useNavigate();
 
   const { isSignedIn, user } = useAuth();
 
-  // if (!isSignedIn) {
-  //   navigate("/sign-in");
-  // }
+  function runAudioTapManager() {
+    Command.sidecar("bin/audiotapmanager")
+      .spawn()
+      .then(() => {
+        // Code to execute after the process starts
+      })
+      .catch((error) => {
+        console.error("Failed to start audiotapmanager:", error);
+      });
+  }
+
+  useEffect(() => {
+    if (getEnvironment() === "prod") {
+      runAudioTapManager();
+    }
+  }, []);
+  // Call runAudioTapManagerOnce instead of runAudioTapManager
 
   return (
     <main className="flex items-center justify-center pt-16 pb-4">

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { AppHeader } from "~/components/features/app/app-header";
 import VoiceNoteDetails from "~/components/features/voice-notes/details/voice-note-details";
 import { VoiceNoteList } from "~/components/features/voice-notes/voice-note-list";
@@ -7,15 +7,30 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "~/components/ui/resizable";
-import { getAllUserNotes } from "~/services/backend/user-service";
+import {
+  getAllUserNotes,
+  getUserPromptIds,
+} from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 
 export default function NotesPage() {
-  const { accessToken, userId, session } = useAuth();
+  const { accessToken, userId } = useAuth();
 
-  const query = useQuery({
-    queryKey: ["notes"],
-    queryFn: () => getAllUserNotes(userId, accessToken),
+  const queries = useQueries({
+    queries: [
+      {
+        queryKey: ["notes", userId, accessToken],
+        queryFn: () => getAllUserNotes(userId, accessToken),
+        enabled: !!accessToken && !!userId,
+        refetchOnWindowFocus: false,
+      },
+      {
+        queryKey: ["userPromptIds", userId, accessToken],
+        queryFn: () => getUserPromptIds(userId, accessToken),
+        enabled: !!accessToken && !!userId,
+        refetchOnWindowFocus: false,
+      },
+    ],
   });
 
   return (

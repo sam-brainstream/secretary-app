@@ -6,6 +6,7 @@ interface VoiceNoteState {
   voiceNote: z.infer<typeof VoiceNote> | null;
   notes: z.infer<typeof VoiceNote>[];
   voiceNoteCount: number;
+  isNoteLoading: boolean;
   setVoiceNote: (note: z.infer<typeof VoiceNote>) => void;
   setNotes: (notes: z.infer<typeof VoiceNote>[]) => void;
   clearVoiceNote: () => void;
@@ -13,12 +14,14 @@ interface VoiceNoteState {
   deleteNoteById: (id: string) => void;
   deleteActionResult: (actionId: string) => void;
   setVoiceNoteCount: (val: number) => void;
+  setIsNoteLoading: (val: boolean) => void;
 }
 
 export const useVoiceNoteStore = create<VoiceNoteState>((set) => ({
   voiceNote: null,
   notes: [],
   voiceNoteCount: -1,
+  isNoteLoading: false,
   setVoiceNote: (note) => set({ voiceNote: note }),
   setNotes: (notes) => set({ notes }),
   clearVoiceNote: () => set({ voiceNote: null }),
@@ -56,4 +59,5 @@ export const useVoiceNoteStore = create<VoiceNoteState>((set) => ({
       ),
     })),
   setVoiceNoteCount: (val) => set({ voiceNoteCount: val }),
+  setIsNoteLoading: (val: boolean) => set({ isNoteLoading: val }),
 }));

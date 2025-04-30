@@ -19,15 +19,16 @@ function VoiceNoteCardSkeleton() {
 
 export default function VoiceNoteListSkeleton({
   count = 3,
+  hasTitle = true,
 }: {
   count?: number;
+  hasTitle?: boolean;
 }) {
   return (
     <div className="flex shrink-0 flex-col">
       {[...Array(count)].map((_, index) => (
         <div key={index} className="w-full mb-4">
-          <Skeleton className="h-6 w-1/4 mb-2" />
-          <VoiceNoteCardSkeleton />
+          {hasTitle && <Skeleton className="h-6 w-1/4 mb-2" />}
           <VoiceNoteCardSkeleton />
         </div>
       ))}

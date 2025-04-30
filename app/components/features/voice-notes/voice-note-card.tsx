@@ -18,7 +18,8 @@ export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
   const [ref, { width }] = useMeasure();
   const isCompact = width! < 420;
 
-  const durationInMinutes = secondsToMinutes(note.audio_file.duration);
+  const durationInMinutes =
+    secondsToMinutes(note.audio_file.duration) || "< 1 ";
 
   return (
     <div
@@ -47,8 +48,8 @@ export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
           </span>
 
           <Hourglass className="ml-2 mr-1 text-xs w-3" />
-          <span className="text-md font-medium">
-            {durationInMinutes} minutes
+          <span className="text-md">
+            {durationInMinutes} minute{Number(durationInMinutes) > 1 ? "s" : ""}
           </span>
         </div>
       </div>

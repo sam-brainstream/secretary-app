@@ -16,6 +16,8 @@ import RecorderCircles from "./recorder-circles";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useAuth } from "~/stores/use-auth";
+import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
+import { useQueryClient } from "@tanstack/react-query";
 
 type RecorderProps = {
   mode: "default" | "scribe";
@@ -46,6 +48,10 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
 
   // User hook
   const { userId, accessToken } = useAuth();
+  // User note hook
+  const { isNoteLoading, setIsNoteLoading } = useVoiceNoteStore();
+
+  const queryClient = useQueryClient();
 
   /**
    * Handles the click event for starting or stopping the recording.
@@ -55,7 +61,7 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     setHasRecorded(true);
     setIsRecording(!isRecording);
     isRecording
-      ? (unTapAll(), stopSystemRecording()) // Stop recording
+      ? stopSystemRecording() // Stop recording
       : (tapAll(), startSystemRecording()); // Start recording
   };
 
@@ -71,8 +77,11 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
       console.log("Combined URL:", url);
       console.log("User ID:", userId);
       if (url && userId && accessToken) {
-        console.log("Access Token:", accessToken);
-        await uploadAudio(url, userId, accessToken, ""); // Upload the audio
+        setIsNoteLoading(true);
+        await uploadAudio(url, userId, accessToken, "").then(() => {
+          setIsNoteLoading(false);
+          console.log("Audio uploaded successfully");
+        }); // Upload the audio
       } else {
         console.error(
           "Submission failed: URL, User ID, or Access Token is missing."

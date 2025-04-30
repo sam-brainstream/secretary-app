@@ -175,8 +175,6 @@ export default function ActionItemRow({
     deleteActionItem(actionItem.id, accessToken);
   };
 
-  console.log("due date:", dueDate);
-
   return (
     <tr
       key={actionItem.id}

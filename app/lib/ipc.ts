@@ -34,11 +34,12 @@ async function invokeCommand(command: string): Promise<string> {
 
 export async function getCombinedURL(): Promise<string> {
   const url = await invokeCommand("get_combined_url");
+  console.log("Combined URL:", url);
   return url;
 }
 
-export async function getRecordingURL(): Promise<string> {
-  const url = invokeCommand("get_recording_url");
+export async function getSystemRecordingUrl(): Promise<string> {
+  const url = invokeCommand("get_system_recording_url");
   return url;
 }
 
@@ -68,11 +69,17 @@ export async function uploadAudio(
   token: string | undefined,
   noteId: string | undefined
 ): Promise<void> {
-  const cleanPath = filePath.split("file://")[1];
-  console.log(`file path: ${cleanPath}`);
-  invoke("upload_audio", {
-    filePath: cleanPath, // Ensure this key matches the expected key
-    noteId: noteId || "", // 04/03/2025 leave off uploadAudio needs to have the Auth header with the right token
+  let cleanPath = decodeURIComponent(filePath.split("file://")[1]);
+  // const cleanPath =
+  //   "/var/folders/85/gs2w20s957jblldlyrk_1nph0000gn/T/Rec-2025-04-25_18-59-18_0000-Stream_1.wav";
+  console.log(`uploadAudio parameters:
+  - File Path: ${cleanPath}
+  - User ID: ${userId}
+  - Token: ${token}
+  - Note ID: ${noteId}`);
+  await invoke("upload_audio", {
+    filePath: cleanPath,
+    noteId: noteId || "",
     userId: userId || "",
     token: token || "",
   });

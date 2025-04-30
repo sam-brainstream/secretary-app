@@ -11,8 +11,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { AppSidebar } from "./components/features/app/app-sidebar";
 import Providers from "./components/features/providers";
-
-import env from "env";
+import { Command } from "@tauri-apps/plugin-shell";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },

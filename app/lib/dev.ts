@@ -18,10 +18,8 @@ export function getEnvironment() {
 }
 
 export function getBackendURL() {
-  if (isLocalDevelopment()) {
-    return env.VITE_LOCAL_API_URL;
-  } else if (env.VITE_BUILD_ENV === "prod") {
-    return env.VITE_PROD_API_URL;
+  if (env.VITE_BUILD_ENV === "local" || env.VITE_BUILD_ENV === "prod") {
+    return env.VITE_API_URL;
   } else {
     throw new Error(
       "Backend URL is undefined in getBackendURL: VITE_BUILD_ENV is not set to a recognized environment of either 'local' or 'prod'"

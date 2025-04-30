@@ -37,6 +37,16 @@ function getDaySuffix(day: number): string {
 
 export function getCompactDatetime(datetime: string | Date): string {
   const date = typeof datetime === "string" ? new Date(datetime) : datetime;
+  const now = new Date();
+  const diffInDays = (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24);
+
+  if (diffInDays > 7) {
+    const day = date.getDate();
+    const month = date.toLocaleString("en-US", { month: "short" });
+    const daySuffix = getDaySuffix(day);
+    return `${month} ${day}${daySuffix}`;
+  }
+
   const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const isAmericanTimeZone = userTimeZone.startsWith("America/");
   const options: Intl.DateTimeFormatOptions = {

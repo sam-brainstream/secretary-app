@@ -28,6 +28,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import env from "env";
 
 // Menu items.
 const items = [
@@ -86,7 +87,13 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>
             <img className="w-5 h-5 mr-2" src={logo} />
-            Secretary
+            Secretary{" "}
+            {env.VITE_BUILD_ENV === "local" && (
+              <>
+                {" "}
+                <div className="font-bold ml-1 text-xxs">Localhost </div>
+              </>
+            )}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
