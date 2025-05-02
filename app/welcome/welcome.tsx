@@ -7,11 +7,13 @@ import { getBackendURL, getEnvironment } from "~/lib/dev";
 import { Button } from "~/components/ui/button";
 import { Command } from "@tauri-apps/plugin-shell";
 import { useEffect } from "react";
+import { checkUserExists, createUser } from "~/services/backend/user-service";
+import { Loader, Loader2 } from "lucide-react";
 
 export function Welcome() {
   const navigate = useNavigate();
 
-  const { isSignedIn, user } = useAuth();
+  const { isSignedIn, user, accessToken } = useAuth();
 
   function runAudioTapManager() {
     Command.sidecar("bin/audiotapmanager")
@@ -30,6 +32,14 @@ export function Welcome() {
     }
   }, []);
   // Call runAudioTapManagerOnce instead of runAudioTapManager
+
+  if (!isSignedIn) {
+    return (
+      <main className="flex flex-col items-center justify-center h-screen">
+        <Loader2 className="animate-spin size-16" />
+      </main>
+    );
+  }
 
   return (
     <main className="flex items-center justify-center pt-16 pb-4">
@@ -66,6 +76,14 @@ export function Welcome() {
             </ul>
           </nav>
         </div>
+        <Button
+          onClick={async () => {
+            const exists = await checkUserExists(accessToken || "");
+            console.log("User exists:", exists);
+          }}
+        >
+          Check Exists
+        </Button>
       </div>
     </main>
   );

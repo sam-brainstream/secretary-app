@@ -39,8 +39,6 @@ export default function ActionAccordionList({
   );
   const [userPromptIds, setUserPromptIds] = useState<string[]>([]);
 
-  const navigate = useNavigate();
-
   const results = useQueries({
     queries: [
       {

@@ -19,6 +19,7 @@ async fn upload_audio(
     note_id: String,
     user_id: String,
     token: String,
+    url: String,
     app: AppHandle,
 ) -> Result<String, String> {
     println!("Parameters - file_path: {}, note_id: {}, user_id: {}, token: {}", file_path, note_id, user_id, token);
@@ -77,7 +78,6 @@ async fn upload_audio(
             .text("user_id", user_id)
             .text("file_name", file_name);
 
-        let url = "http://localhost:8000/audio/upload";
         let start = Instant::now();
         let client = reqwest::blocking::Client::new();
         let response = client

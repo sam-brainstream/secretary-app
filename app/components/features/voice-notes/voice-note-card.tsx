@@ -4,6 +4,7 @@ import { cn, getCompactDatetime, secondsToMinutes } from "~/lib/utils";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { VoiceNote } from "~/types/voice-note-types";
 import { useMeasure } from "@uidotdev/usehooks";
+import { getLucideIconElement } from "~/lib/icon";
 
 type VoiceNoteProps = {
   note: z.infer<typeof VoiceNote>;
@@ -31,7 +32,11 @@ export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
       onClick={() => setVoiceNote(note)} // Update the store with the selected note
     >
       <div className="m-4 flex-shrink-0">
-        <Mic className="h-11 w-11 text-stone-600 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2" />
+        {/* <Mic className="h-11 w-11 text-stone-600 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2" /> */}
+        {getLucideIconElement(note.icon, {
+          className:
+            "h-11 w-11 text-stone-600 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2",
+        })}
       </div>
       <div className="flex flex-col pr-4 py-3 w-full">
         <div className={cn("truncate font-medium", isCompact && "text-sm")}>

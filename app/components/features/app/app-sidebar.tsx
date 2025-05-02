@@ -1,4 +1,6 @@
 import {
+  Home,
+  LayoutDashboard,
   ListTodo,
   LogOut,
   NotebookText,
@@ -33,6 +35,11 @@ import env from "env";
 // Menu items.
 const items = [
   {
+    title: "Dashboard",
+    url: "/",
+    icon: LayoutDashboard,
+  },
+  {
     title: "New",
     url: "new",
     icon: PlusCircle,
@@ -55,8 +62,13 @@ const items = [
 ];
 
 export function AppSidebar() {
-  const { isSignedIn, signOut, user } = useAuth();
+  const { isSignedIn, signOut } = useAuth();
   const navigate = useNavigate();
+
+  function handleSignOut() {
+    signOut();
+    navigate("/sign-in");
+  }
 
   const options = [
     {
@@ -73,7 +85,7 @@ export function AppSidebar() {
     {
       icon: LogOut,
       tooltip: "Sign Out",
-      action: () => signOut(),
+      action: () => handleSignOut(),
     },
   ];
 
@@ -86,12 +98,12 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>
-            <img className="w-5 h-5 mr-2" src={logo} />
+            {/* <img className="w-5 h-5 mr-2" src={logo} /> */}
             Secretary{" "}
             {env.VITE_BUILD_ENV === "local" && (
               <>
                 {" "}
-                <div className="font-bold ml-1 text-xxs">Localhost </div>
+                <div className="font-bold ml-1 text-[10px]">Localhost </div>
               </>
             )}
           </SidebarGroupLabel>

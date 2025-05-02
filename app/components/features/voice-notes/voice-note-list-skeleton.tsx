@@ -2,9 +2,9 @@ import { Skeleton } from "~/components/ui/skeleton";
 
 function VoiceNoteCardSkeleton() {
   return (
-    <div className="flex items-center rounded-lg cursor-not-allowed">
+    <div className="flex items-center rounded-lg cursor-not-allowed mb-4">
       <div className="m-4">
-        <Skeleton className="h-12 w-12 rounded-full" />
+        <Skeleton className="h-12 w-12 rounded-sm" />
       </div>
       <div className="flex flex-col pr-4 py-3 w-full">
         <Skeleton className="h-6 w-3/4 mb-2" />

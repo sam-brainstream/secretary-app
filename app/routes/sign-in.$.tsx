@@ -7,6 +7,11 @@ import { Input } from "~/components/ui/input copy";
 import { supabase } from "~/lib/auth/supabaseClient";
 import logo from "public/logo.webp";
 import { Mail } from "lucide-react";
+import {
+  checkUserExists,
+  createUser,
+  getUser,
+} from "~/services/backend/user-service";
 
 export default function SignInPage() {
   const navigate = useNavigate();
@@ -62,10 +67,24 @@ export default function SignInPage() {
             const { data, error } = await supabase.auth.exchangeCodeForSession(
               code
             );
+            // Grabbing the user object to see if there is a user.
             if (error) {
               console.error("Error exchanging code for session:", error);
               setStatusText("Failed to sign in.");
             } else {
+              console.log("Access token:", data.session.access_token);
+              const userExists = await checkUserExists(
+                data.session.access_token
+              );
+              if (!userExists) {
+                await createUser(
+                  "First",
+                  "Last",
+                  data.user.id,
+                  data.user.email || "",
+                  data.session.access_token
+                );
+              }
               console.log("Successfully signed in with OAuth:", data);
               setStatusText("Signing in...");
               stopOAuthServer();
@@ -117,6 +136,11 @@ export default function SignInPage() {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleOtpLogin();
+              }
+            }}
           />
           <Button
             className="bg-black text-white font-semibold py-2 rounded-md transition duration-300"

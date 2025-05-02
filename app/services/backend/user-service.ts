@@ -3,6 +3,36 @@ import { getBackendURL } from "~/lib/dev";
 import { User } from "~/types/user-types";
 import { VoiceNote } from "~/types/voice-note-types";
 
+export async function createUser(
+  firstName: string,
+  lastName: string,
+  userId: string,
+  email: string,
+  token: string | null
+): Promise<void> {
+  try {
+    const response = await fetch(`${getBackendURL()}/user/init`, {
+      method: "POST",
+      body: JSON.stringify({
+        first_name: firstName,
+        last_name: lastName,
+        user_id: userId,
+        email,
+        token,
+      }),
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error(`Failed creating new user: ${response.statusText}`);
+    }
+  } catch (error) {
+    console.error(`Error creating user:`, error);
+    throw error;
+  }
+}
+
 export async function getUser(
   userId: string,
   token: string | null
@@ -22,6 +52,43 @@ export async function getUser(
     return userData;
   } catch (error) {
     console.error(`Error fetching user data:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Checks if a user exists in the backend.
+ *
+ * This function sends a request to the backend to verify the existence of a user
+ * based on the provided user ID. It requires a valid token for authorization.
+ *
+ * @param {string} userId - The ID of the user to check.
+ * @param {string | null} token - The authorization token for the request.
+ * @returns {Promise<boolean>} - A promise that resolves to a boolean indicating
+ * whether the user exists.
+ * @throws Will throw an error if the request fails or if the response is not ok.
+ */
+export async function checkUserExists(token: string | null): Promise<boolean> {
+  try {
+    // Construct the request to check user existence
+    const response = await fetch(`${getBackendURL()}/user/exists`, {
+      headers: {
+        Authorization: `Bearer ${token}`, // Include the token in the request headers
+      },
+      method: "POST",
+    });
+
+    // Check if the response is not ok and throw an error if so
+    if (!response.ok) {
+      throw new Error(`Failed to check user existence: ${response.statusText}`);
+    }
+
+    // Parse the response JSON to get the result
+    const result = await response.json();
+    return result.exists; // Return the existence status of the user
+  } catch (error) {
+    // Log the error and rethrow it for further handling
+    console.error("Error checking if user exists:", error);
     throw error;
   }
 }

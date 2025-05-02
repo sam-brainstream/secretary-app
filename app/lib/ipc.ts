@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { Command } from "@tauri-apps/plugin-shell";
+import { getBackendURL } from "./dev";
 // todo
 export async function convertWavToOgg(wav_path: string, dest_path: string) {
   let result = await Command.sidecar("bin/ffmpeg", []).execute();
@@ -69,19 +70,22 @@ export async function uploadAudio(
   token: string | undefined,
   noteId: string | undefined
 ): Promise<void> {
-  let cleanPath = decodeURIComponent(filePath.split("file://")[1]);
+  const cleanPath = decodeURIComponent(filePath.split("file://")[1]);
+  const uploadRoute = `${getBackendURL()}/audio/upload`;
   // const cleanPath =
   //   "/var/folders/85/gs2w20s957jblldlyrk_1nph0000gn/T/Rec-2025-04-25_18-59-18_0000-Stream_1.wav";
   console.log(`uploadAudio parameters:
   - File Path: ${cleanPath}
   - User ID: ${userId}
   - Token: ${token}
-  - Note ID: ${noteId}`);
+  - Note ID: ${noteId}
+  - URL: ${uploadRoute}`);
   await invoke("upload_audio", {
     filePath: cleanPath,
     noteId: noteId || "",
     userId: userId || "",
     token: token || "",
+    url: uploadRoute,
   });
 }
 

@@ -20,6 +20,7 @@ export const VoiceNote = z.object({
   audio_file: z.union([AudioFile, z.record(z.any())]),
   category: z.string().default("General"),
   created_at: z.string().default(() => new Date().toISOString()),
+  icon: z.string().optional().default("Mic"),
   id: z.string().default(() => uuidv4()),
   keywords: z
     .array(z.union([z.string(), z.any()]))

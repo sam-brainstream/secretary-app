@@ -7,7 +7,6 @@ import {
   startSystemRecording,
   stopSystemRecording,
   tapAll,
-  unTapAll,
   uploadAudio,
 } from "~/lib/ipc";
 import { ConfirmationDialog } from "../app/confirmation-dialog";

@@ -16,23 +16,6 @@ import { useAuth } from "~/stores/use-auth";
 export default function NotesPage() {
   const { accessToken, userId } = useAuth();
 
-  const queries = useQueries({
-    queries: [
-      {
-        queryKey: ["notes", userId, accessToken],
-        queryFn: () => getAllUserNotes(userId, accessToken),
-        enabled: !!accessToken && !!userId,
-        refetchOnWindowFocus: false,
-      },
-      {
-        queryKey: ["userPromptIds", userId, accessToken],
-        queryFn: () => getUserPromptIds(userId, accessToken),
-        enabled: !!accessToken && !!userId,
-        refetchOnWindowFocus: false,
-      },
-    ],
-  });
-
   return (
     <div>
       <AppHeader>Manage Notes</AppHeader>

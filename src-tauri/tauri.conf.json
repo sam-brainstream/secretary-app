@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "Secretary",
-        "width": 1200,
-        "height": 900,
+        "width": 1100,
+        "height": 700,
         "resizable": true,
         "fullscreen": false
       }
