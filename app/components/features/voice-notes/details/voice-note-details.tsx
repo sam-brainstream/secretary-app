@@ -2,7 +2,7 @@
 
 import { Calendar, Hourglass } from "lucide-react";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
-import ActionAccordionList from "./action-accordion-list";
+import ActionAccordionList from "./action-result/action-accordion-list";
 import EditableTitle from "../editable-title";
 import { useEffect, useState } from "react";
 import { getCompactDatetime, secondsToMinutes } from "~/lib/utils";

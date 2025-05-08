@@ -34,61 +34,63 @@ export const saveNoteTitle = async (
 };
 
 /**
- * Executes a smart action on a specified voice note.
+ * Deletes a SmartActionResult from a note on the backend.
  *
- * This function utilizes a mutation to execute a smart action on a voice note
- * identified by the given noteId. It requires the use of setActionContent and
- * setHasGenerated functions to handle the action content and generation status.
+ * This function sends a DELETE request to remove a specified action from a voice note
+ * using the provided access token for authentication. It logs the action ID and note ID
+ * for confirmation.
  *
- * @param {string} noteId - The unique identifier of the voice note on which the action is to be executed.
- * @param {string} accessToken - The access token used for authenticating the request.
- * @param {Function} setActionContent - A React state function to set the content of the action result.
- * @param {Function} setHasGenerated - A React state function to update the generation status.
- * @returns {Mutation} - A mutation object that can be used to execute the action.
+ * @param {string} noteId - The unique identifier of the voice note.
+ * @param {string} actionId - The unique identifier of the action to be deleted.
+ * @param {string | undefined} accessToken - The access token used for authenticating the request.
+ * @returns {Promise<{success: boolean, message: string} | {error: boolean, message: string}>} - A promise that resolves with the result of the delete operation.
  */
-export const executeAction = (
+export const deleteActionFromNote = async (
   noteId: string,
-  accessToken: string,
-  setActionContent: (noteId: string, actionId: string, content: string) => void,
-  setHasGenerated: (value: boolean) => void
-) => {
-  return useMutation({
-    mutationFn: async (action: z.infer<typeof SmartAction>) => {
-      const response = await fetch(
-        `${getBackendURL()}/note/${noteId}/action/${action.id}/execute`,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `Failed to execute action ${action.name} on note ${noteId}: ${response.statusText}`
-        );
-      }
-
-      const reader = response.body?.getReader();
-      if (!reader) {
-        throw new Error("Failed to get reader from response body.");
-      }
-
-      const decoder = new TextDecoder("utf-8");
-      let result = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        result += decoder.decode(value, { stream: true });
-        setActionContent(noteId, action.id, result);
-      }
-      return result;
-    },
-    onSuccess: () => {
-      setHasGenerated(true);
-    },
-    onError: (error) => {
-      console.error("Error generating action:", error);
-    },
+  smartActionId: string,
+  accessToken: string | undefined
+): Promise<
+  { success: boolean; message: string } | { error: boolean; message: string }
+> => {
+  console.log(`Deleting action from note with parameters:`, {
+    noteId,
+    smartActionId,
+    accessToken: accessToken ? "provided" : "not provided",
   });
+  if (!accessToken) {
+    throw new Error(`Failed to deleteActionFromNote: no token`);
+  }
+  try {
+    const response = await fetch(
+      `${getBackendURL()}/note/${noteId}/action/${smartActionId}/delete`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to delete action ${smartActionId} from note ${noteId}: ${response.statusText}`
+      );
+    }
+
+    console.log(`Deleted action ${smartActionId} from note ${noteId}.`);
+    return {
+      success: true,
+      message: `Action ${smartActionId} deleted successfully.`,
+    };
+  } catch (error) {
+    console.error(
+      `Error deleting action ${smartActionId} from note ${noteId}:`,
+      error
+    );
+    return {
+      error: true,
+      message: `Failed to delete action ${smartActionId} from note ${noteId}.`,
+    };
+  }
 };

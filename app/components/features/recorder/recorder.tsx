@@ -3,20 +3,21 @@ import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { useDialogStore } from "~/hooks/use-dialog";
 import {
-  getCombinedURL,
-  startSystemRecording,
-  stopSystemRecording,
+  getRecordingUrls,
+  startRecording,
+  stopRecording,
   tapAll,
+  unTapAll,
   uploadAudio,
 } from "~/lib/ipc";
 import { ConfirmationDialog } from "../app/confirmation-dialog";
 import RecorderCircles from "./recorder-circles";
-
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { useQueryClient } from "@tanstack/react-query";
+import { processRecordingUrls } from "~/lib/ffmpeg";
 
 type RecorderProps = {
   mode: "default" | "scribe";
@@ -57,11 +58,17 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
    * Toggles the recording state and updates the UI accordingly.
    */
   const handleClick = () => {
-    setHasRecorded(true);
     setIsRecording(!isRecording);
+    setHasRecorded(true);
     isRecording
-      ? stopSystemRecording() // Stop recording
-      : (tapAll(), startSystemRecording()); // Start recording
+      ? stopRecording() // Stop recording
+      : (tapAll(), startRecording()); // Start recording
+  };
+
+  const handleStopRecording = () => {
+    setIsRecording(false);
+    setHasRecorded(true);
+    stopRecording();
   };
 
   /**
@@ -74,13 +81,16 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
    * Finally, it displays a toast notification and navigates to the notes page.
    */
   const handleSubmit = async () => {
+    if (isRecording) {
+      handleStopRecording(); // Stop the recording if it's currently in progress
+    }
     // Reset the recorded state to false as the submission process begins
     setHasRecorded(false);
     try {
       // Retrieve the combined audio URL
-      const url = await getCombinedURL();
-      console.log("Combined URL:", url);
-      console.log("User ID:", userId);
+      const recordingUrls = await getRecordingUrls();
+      const url = await processRecordingUrls(recordingUrls);
+      console.log("URL for upload:", url);
 
       // Check if URL, User ID, and Access Token are available
       if (url && userId && accessToken) {
@@ -111,7 +121,7 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     // Display a success message to the user
     toast("Recording submitted.");
     // Redirect the user to the notes page
-    navigate("/notes");
+    // navigate("/notes");
   };
 
   /**
