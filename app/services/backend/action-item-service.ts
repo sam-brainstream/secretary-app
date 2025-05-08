@@ -1,6 +1,8 @@
+import { useMutation } from "@tanstack/react-query";
 import type { z } from "zod";
 import { getBackendURL } from "~/lib/dev";
 import type { ActionItem } from "~/types/action-item-types";
+import type { SmartAction } from "~/types/smart-action-types";
 
 /**
  * Fetches action items for a specific user.
@@ -119,3 +121,58 @@ export async function deleteActionItem(
     throw error;
   }
 }
+
+/**
+ * Executes a smart action on a specified voice note.
+ *
+ * This function utilizes a mutation to execute a smart action on a voice note
+ * identified by the given noteId. It requires the use of setActionContent and
+ * setHasGenerated functions to handle the action content and generation status.
+ *
+ * @param {string} noteId - The unique identifier of the voice note on which the action is to be executed.
+ * @param {string} accessToken - The access token used for authenticating the request.
+ * @param {Function} setActionContent - A React state function to set the content of the action result.
+ * @returns {Mutation} - A mutation object that can be used to execute the action.
+ */
+export const executeAction = (
+  noteId: string,
+  accessToken: string,
+  setActionContent: (noteId: string, actionId: string, content: string) => void
+) => {
+  return useMutation({
+    mutationFn: async (action: z.infer<typeof SmartAction>) => {
+      const response = await fetch(
+        `${getBackendURL()}/note/${noteId}/action/${action.id}/execute`,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          `Failed to execute action ${action.name} on note ${noteId}: ${response.statusText}`
+        );
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) {
+        throw new Error("Failed to get reader from response body.");
+      }
+
+      const decoder = new TextDecoder("utf-8");
+      let result = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        result += decoder.decode(value, { stream: true });
+        setActionContent(noteId, action.id, result);
+      }
+      return result;
+    },
+    onError: (error) => {
+      console.error("Error generating action:", error);
+    },
+  });
+};

@@ -1,6 +1,4 @@
-import { z } from "zod";
 import { create } from "zustand";
-import { VoiceNote } from "~/types/voice-note-types";
 
 interface LocalResultsState {
   contents: Record<string, Record<string, string>>; // Directly store strings
