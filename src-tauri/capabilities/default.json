@@ -6,6 +6,9 @@
   "permissions": [
     "core:default",
     "fs:default",
+    "fs:allow-remove",
+    "fs:write-all",
+    "fs:allow-read-dir",
     "upload:default",
     "oauth:allow-start",
     "oauth:allow-cancel",
@@ -16,8 +19,19 @@
       "identifier": "shell:allow-spawn",
       "allow": [
         {
+          "name": "bin/ffmpeg",
+          "sidecar": true
+        },
+        {
           "name": "bin/audiotapmanager",
-          "cmd": "audiotapmanager",
+          "sidecar": true
+        },
+        {
+          "name": "bin/ffprobe",
+          "sidecar": true
+        },
+        {
+          "name": "bin/wiretap",
           "sidecar": true
         }
       ]
@@ -26,9 +40,139 @@
       "identifier": "shell:allow-execute",
       "allow": [
         {
-          "name": "lsof",
-          "cmd": "lsof",
-          "args": ["-U", "|", "grep", "audio_tap_server_socket"]
+          "args": true,
+          "name": "bin/ffmpeg",
+          "sidecar": true
+        },
+        {
+          "args": true,
+          "name": "bin/ffprobe",
+          "sidecar": true
+        }
+      ]
+    },
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        {
+          "path": "$APPDATA"
+        },
+        {
+          "path": "$APPDATA/**"
+        },
+        {
+          "path": "$APPDATA/*"
+        },
+        {
+          "path": "$APPDATA/"
+        },
+        {
+          "path": "$DOCUMENT/**"
+        },
+        {
+          "path": "$DOCUMENT/*"
+        },
+        {
+          "path": "$DOCUMENT/"
+        },
+        {
+          "path": "$DOCUMENT"
+        },
+        {
+          "path": "$DOWNLOAD/**"
+        },
+        {
+          "path": "$DOWNLOAD/*"
+        },
+        {
+          "path": "$DOWNLOAD/"
+        },
+        {
+          "path": "$DOWNLOAD"
+        },
+        {
+          "path": "$AUDIO/**"
+        },
+        {
+          "path": "$AUDIO/*"
+        },
+        {
+          "path": "$AUDIO/"
+        },
+        {
+          "path": "$AUDIO"
+        },
+        {
+          "path": "$DESKTOP/**"
+        },
+        {
+          "path": "$DESKTOP/*"
+        },
+        {
+          "path": "$DESKTOP/"
+        },
+        {
+          "path": "$DESKTOP"
+        },
+        {
+          "path": "$HOME/**"
+        },
+        {
+          "path": "$HOME/*"
+        },
+        {
+          "path": "$HOME/"
+        },
+        {
+          "path": "$HOME"
+        },
+        {
+          "path": "$PICTURE/**"
+        },
+        {
+          "path": "$PICTURE/*"
+        },
+        {
+          "path": "$PICTURE/"
+        },
+        {
+          "path": "$PICTURE"
+        },
+        {
+          "path": "$PUBLIC/**"
+        },
+        {
+          "path": "$PUBLIC/*"
+        },
+        {
+          "path": "$PUBLIC/"
+        },
+        {
+          "path": "$PUBLIC"
+        },
+        {
+          "path": "$VIDEO/**"
+        },
+        {
+          "path": "$VIDEO/*"
+        },
+        {
+          "path": "$VIDEO/"
+        },
+        {
+          "path": "$VIDEO"
+        },
+        {
+          "path": "$TEMP"
+        },
+        {
+          "path": "$TEMP/"
+        },
+        {
+          "path": "$TEMP/*"
+        },
+        {
+          "path": "$TEMP/**"
         }
       ]
     }

@@ -1,5 +1,7 @@
 .DS_Store
 /node_modules/
+src-tauri/bin/*
+src-tauri/bin/** */
 
 # React Router
 /.react-router/
@@ -10,4 +12,3 @@
 build-notarize.sh
 build.sh
 notarize.sh
-src-tauri/bin/audiotapmanager.zip

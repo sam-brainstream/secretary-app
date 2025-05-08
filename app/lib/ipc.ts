@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { Command } from "@tauri-apps/plugin-shell";
 import { getBackendURL } from "./dev";
+import type { RecordingUrlsType } from "~/types/ipc-types";
 // todo
 export async function convertWavToOgg(wav_path: string, dest_path: string) {
   let result = await Command.sidecar("bin/ffmpeg", []).execute();
@@ -39,6 +40,20 @@ export async function getCombinedURL(): Promise<string> {
   return url;
 }
 
+export async function getRecordingUrls(): Promise<RecordingUrlsType> {
+  try {
+    const url = await invokeCommand("get_recording_urls");
+    if (!url) {
+      console.warn("No recording URLs received.");
+      return { systemUrl: "", micUrl: "" };
+    }
+    return JSON.parse(url) as RecordingUrlsType;
+  } catch (error) {
+    console.error("Failed to parse recording URLs:", error);
+    return { systemUrl: "", micUrl: "" };
+  }
+}
+
 export async function getSystemRecordingUrl(): Promise<string> {
   const url = invokeCommand("get_system_recording_url");
   return url;
@@ -48,11 +63,11 @@ export async function getRecordingDir(): Promise<string> {
   return invokeCommand("get_recording_dir");
 }
 
-export async function startSystemRecording() {
+export async function startRecording() {
   invoke("start_recording");
 }
 
-export async function stopSystemRecording() {
+export async function stopRecording() {
   invoke("stop_recording");
 }
 
@@ -70,18 +85,18 @@ export async function uploadAudio(
   token: string | undefined,
   noteId: string | undefined
 ): Promise<void> {
-  const cleanPath = decodeURIComponent(filePath.split("file://")[1]);
+  // const cleanPath = decodeURIComponent(filePath.split("file://")[1]);
   const uploadRoute = `${getBackendURL()}/audio/upload`;
   // const cleanPath =
   //   "/var/folders/85/gs2w20s957jblldlyrk_1nph0000gn/T/Rec-2025-04-25_18-59-18_0000-Stream_1.wav";
   console.log(`uploadAudio parameters:
-  - File Path: ${cleanPath}
+  - File Path: ${filePath}
   - User ID: ${userId}
   - Token: ${token}
   - Note ID: ${noteId}
   - URL: ${uploadRoute}`);
   await invoke("upload_audio", {
-    filePath: cleanPath,
+    filePath: filePath,
     noteId: noteId || "",
     userId: userId || "",
     token: token || "",
@@ -89,21 +104,21 @@ export async function uploadAudio(
   });
 }
 
-export function getSystemPIDs(): { name: string; pid: number }[] {
-  console.log("getSystemPIDs function called");
-  let result: { name: string; pid: number }[] = [];
-  console.log("Initial result array:", result);
+// export function getSystemPIDs(): { name: string; pid: number }[] {
+//   console.log("getSystemPIDs function called");
+//   let result: { name: string; pid: number }[] = [];
+//   console.log("Initial result array:", result);
 
-  invoke("get_system_pids")
-    .then((res) => {
-      console.log("Response from invoke:", res);
-      result = res as { name: string; pid: number }[];
-      console.log("Updated result array after invoke:", result);
-    })
-    .catch((error) => {
-      console.error("Error invoking get_system_pids:", error);
-    });
+//   invoke("get_system_pids")
+//     .then((res) => {
+//       console.log("Response from invoke:", res);
+//       result = res as { name: string; pid: number }[];
+//       console.log("Updated result array after invoke:", result);
+//     })
+//     .catch((error) => {
+//       console.error("Error invoking get_system_pids:", error);
+//     });
 
-  console.log("Returning result array:", result);
-  return result;
-}
+//   console.log("Returning result array:", result);
+//   return result;
+// }

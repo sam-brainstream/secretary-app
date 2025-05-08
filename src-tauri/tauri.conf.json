@@ -25,7 +25,12 @@
   },
   "bundle": {
     "active": true,
-    "externalBin": ["bin/audiotapmanager"],
+    "externalBin": [
+      "bin/audiotapmanager",
+      "bin/ffmpeg",
+      "bin/ffprobe",
+      "bin/wiretap"
+    ],
     "targets": "all",
     "icon": ["icons/824x824.png"],
     "macOS": {

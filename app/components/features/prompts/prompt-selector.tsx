@@ -139,7 +139,7 @@ export default function PromptSelector() {
             ))}
           </div>
         </CardFooter>
-        <div className="w-full justify-center flex mt-6">
+        <div className="w-full justify-center flex mt-12">
           <ClearPromptsButton
             className="w-108"
             selectedPrompts={selectedPrompts}

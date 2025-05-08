@@ -4,13 +4,8 @@ use std::io::{Error as StdError, Read, Write};
 use std::os::unix::net::UnixStream;
 use tauri::Error as TauriError;
 
-use tauri_plugin_shell::ShellExt;
-use tauri_plugin_shell::process::{CommandEvent, Command};
 use tauri::{AppHandle, Emitter};
-
-use reqwest::blocking::{self, multipart}; // Use blocking's multipart
-
-use tokio::fs;
+use tauri_plugin_shell::ShellExt;
 
 
 #[tauri::command(async)]
@@ -22,8 +17,13 @@ async fn upload_audio(
     url: String,
     app: AppHandle,
 ) -> Result<String, String> {
-    println!("Parameters - file_path: {}, note_id: {}, user_id: {}, token: {}", file_path, note_id, user_id, token);
-    let _ = app.emit("upload-result", "Starting to upload audio...").unwrap();
+    println!(
+        "Parameters - file_path: {}, note_id: {}, user_id: {}, token: {}",
+        file_path, note_id, user_id, token
+    );
+    let _ = app
+        .emit("upload-result", "Starting to upload audio...")
+        .unwrap();
     let result = tokio::task::spawn_blocking(move || {
         use std::time::Instant;
 
@@ -165,6 +165,21 @@ fn get_recording_dir() -> String {
 }
 
 #[tauri::command]
+fn get_recording_urls() -> String {
+    let command = "GET_RECORDING_URLS";
+    let mut stream: UnixStream = get_unix_stream();
+    // Send the command.
+    let _ = stream.write_all(command.as_bytes());
+    let mut response = String::new();
+    let _ = stream.read_to_string(&mut response).unwrap();
+
+    // Remove null characters from the response
+    let cleaned_response: String = response.chars().filter(|&c| c != '\0').collect();
+    print!("{:#}", cleaned_response);
+    cleaned_response
+}
+
+#[tauri::command]
 fn add_pid(pid: &str) {
     if let Err(e) = process_pid_command(pid, "ADD") {
         eprintln!("Error processing PID command: {}", e);
@@ -274,6 +289,7 @@ fn get_unix_stream() -> UnixStream {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_oauth::init())
@@ -287,12 +303,11 @@ pub fn run() {
             }
             // AudioTapManager binary spawning in lib.rs
             let tap_car_enabled = false;
-            if tap_car_enabled{
+            if tap_car_enabled {
                 let test = app.shell().sidecar("audiotapmanager").unwrap();
                 let (mut _rx, mut _child) = test.spawn()?;
             }
 
-            
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -309,6 +324,7 @@ pub fn run() {
             stop_recording,
             upload_audio,
             get_combined_url,
+            get_recording_urls,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
