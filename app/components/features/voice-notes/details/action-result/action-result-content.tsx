@@ -2,7 +2,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 interface ActionResultContentProps {
-  content: string; // The markdown content to be rendered.
+  content?: string; // The markdown content to be rendered.
 }
 
 /**
@@ -37,7 +37,7 @@ export default function ActionResultContent({
   `;
 
   return (
-    <div className="ml-5">
+    <div className="ml-5 max-h-96 overflow-y-scroll">
       {/* Inject custom styles into the component */}
       <div
         dangerouslySetInnerHTML={{ __html: styles }}

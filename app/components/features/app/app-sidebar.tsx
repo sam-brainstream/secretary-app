@@ -1,5 +1,5 @@
+import env from "env";
 import {
-  Home,
   LayoutDashboard,
   ListTodo,
   LogOut,
@@ -9,7 +9,13 @@ import {
   Settings,
   User,
 } from "lucide-react";
-import logo from "public/logo.webp";
+import { Link, useNavigate } from "react-router";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { useAuth } from "~/stores/use-auth";
 import {
   Sidebar,
   SidebarContent,
@@ -22,15 +28,6 @@ import {
   SidebarMenuItem,
 } from "../../ui/sidebar";
 import UsageMeter from "./usage-meter";
-import { Link, useNavigate } from "react-router";
-import { useAuth } from "~/stores/use-auth";
-import SettingsPopover from "./settings-popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
-import env from "env";
 
 // Menu items.
 const items = [

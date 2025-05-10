@@ -6,9 +6,10 @@ import ActionAccordionList from "./action-result/action-accordion-list";
 import EditableTitle from "../editable-title";
 import { useEffect, useState } from "react";
 import { getCompactDatetime, secondsToMinutes } from "~/lib/utils";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "~/stores/use-auth";
 import { saveNoteTitle } from "~/services/backend/note-service";
+import VoiceNoteHeader from "./voice-note-header";
 
 type VoiceNoteDetailsProps = {
   actions?: any;
@@ -49,33 +50,11 @@ export default function VoiceNoteDetails({}: VoiceNoteDetailsProps) {
 
   return (
     <div className="flex flex-col overflow-y-scroll h-full">
-      <header className="w-full">
-        <EditableTitle onSave={handleTitleSave}>
-          <h1 className="text-2xl font-medium mb-2">{title}</h1>
-        </EditableTitle>
-        <div className="flex flex-row text-sm gap-4">
-          <div className="flex items-center justify-center text-center">
-            <Calendar className="h-5 w-5 mr-1" />
-            <span>{getCompactDatetime(voiceNote.created_at)}</span>
-          </div>
-          <div className="flex items-center justify-center text-center">
-            <Hourglass className="h-5 w-5 mr-1" />
-            <span>
-              {secondsToMinutes(voiceNote.audio_file.duration)} minutes
-            </span>
-          </div>{" "}
-          {/* // TODO */}
-        </div>
-        <div className="ml-1 mt-2 mb-2 text-sm text-neutral-800 p-4 shadow-xs rounded-lg border border-neutral-100">
-          {voiceNote.about}
-        </div>
-      </header>
-      {/* <Accordion type="single"></Accordion> */}
+      <VoiceNoteHeader handleSave={handleTitleSave} />
       <ActionAccordionList
         actionResults={voiceNote.action_results}
         noteId={voiceNote.id}
       />
-      {/* <ActionAccordionList /> */}
     </div>
   );
 }

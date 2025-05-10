@@ -1,29 +1,17 @@
 import { sortBy } from "lodash";
 import { z } from "zod";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "~/components/ui/accordion";
+import { Accordion } from "~/components/ui/accordion";
 import { SmartAction, SmartActionResult } from "~/types/smart-action-types";
-import { ActionResultToolbelt } from "./action-result-toolbelt";
 
-import { Box, Wand } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { useMutation, useQueries } from "@tanstack/react-query";
-import { executeAction } from "~/services/backend/action-item-service";
-import { deleteActionFromNote } from "~/services/backend/note-service";
+import { useQueries } from "@tanstack/react-query";
 import { getAllSmartActions } from "~/services/backend/smart-action-service";
 import { getUserPromptIds } from "~/services/backend/user-service";
-import useActionItemsStore from "~/stores/use-action-items-store";
 import { useAuth } from "~/stores/use-auth";
-import { useLocalResultsStore } from "~/stores/use-local-results-store"; // Import the store
-import ActionItemsTable from "../../../actions/action-items-table";
-import ActionResultContent from "./action-result-content";
 import NoPromptsSelected from "./no-prompts-selected";
-import SmartActionItem from "./smart-action-item";
+import TestRow from "./test-row";
+import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 
 type ActionAccordionListProps = {
   actionResults: z.infer<typeof SmartActionResult>[];
@@ -35,6 +23,8 @@ export default function ActionAccordionList({
   noteId,
 }: ActionAccordionListProps) {
   const { userId, accessToken } = useAuth();
+
+  const { voiceNote } = useVoiceNoteStore();
 
   const [hasGenerated, setHasGenerated] = useState(false);
   const [allActions, setAllActions] = useState<z.infer<typeof SmartAction>[]>(
@@ -106,37 +96,19 @@ export default function ActionAccordionList({
   return (
     <div className="overflow-y-scroll pb-96">
       <Accordion type="multiple" className="w-full">
-        {pastActionResults.map((action: z.infer<typeof SmartActionResult>) => {
-          return (
-            <AccordionItem value={action.id} key={action.action_id}>
-              <AccordionTrigger>
-                <div className="flex items-center justify-center">
-                  <Box className="mr-1 h-5 w-5" />
-                  <span className="text-red-800">{action.action_name}</span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent>
-                {action.action_name == "Action Items" &&
-                action.content.charAt(0) === "|" ? (
-                  <ActionItemsTable
-                    compact
-                    items={getActionItemsByVoiceNoteId(noteId)}
-                  />
-                ) : (
-                  <ActionResultContent content={action.content} />
-                )}
-                <ActionResultToolbelt
-                  noteId={noteId}
-                  action={action}
-                  content={action.content}
-                />
-              </AccordionContent>
-            </AccordionItem>
-          );
-        })}
-        {unusedActions.map((action: z.infer<typeof SmartAction>) => {
-          return <SmartActionItem action={action} noteId={noteId} dormant />;
-        })}
+        {voiceNote?.action_results.map(
+          (result: z.infer<typeof SmartActionResult>) => (
+            <TestRow
+              key={result.id}
+              actionId={result.action_id}
+              content={result.content}
+              actionResultId={result.id}
+            />
+          )
+        )}
+        {unusedActions.map((action: z.infer<typeof SmartAction>) => (
+          <TestRow key={`${noteId}-${action.id}`} actionId={action.id} />
+        ))}
       </Accordion>
     </div>
   );

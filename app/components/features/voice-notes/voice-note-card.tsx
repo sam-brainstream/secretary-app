@@ -6,12 +6,13 @@ import { VoiceNote } from "~/types/voice-note-types";
 import { useMeasure } from "@uidotdev/usehooks";
 import { getLucideIconElement } from "~/lib/icon";
 
-type VoiceNoteProps = {
+type VoiceNoteProps = React.HTMLAttributes<HTMLDivElement> & {
   note: z.infer<typeof VoiceNote>;
   className?: string;
+  props?: any;
 };
 
-export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
+export function VoiceNoteCard({ note, className, ...props }: VoiceNoteProps) {
   const { setVoiceNote } = useVoiceNoteStore(); // Use the store to set the voice note
 
   // We track the width of the card component to change depending
@@ -35,27 +36,29 @@ export function VoiceNoteCard({ note, className }: VoiceNoteProps) {
         {/* <Mic className="h-11 w-11 text-stone-600 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2" /> */}
         {getLucideIconElement(note.icon, {
           className:
-            "h-11 w-11 text-stone-600 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2",
+            "h-11 w-11 text-stone-300 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2",
         })}
       </div>
       <div className="flex flex-col pr-4 py-3 w-full">
-        <div className={cn("truncate font-medium", isCompact && "text-sm")}>
+        <div
+          className={cn(
+            "truncate font-medium select-none",
+            isCompact && "text-sm"
+          )}
+        >
           {note.title}
         </div>
         <div
-          className={cn("text-sm flex items-center", isCompact && "text-xs")}
-        >
-          {new Date(note.created_at).getHours() >= 12 ? (
-            <Moon className="mr-1 text-xs w-3" />
-          ) : (
-            <Sun className="mr-1 text-xs w-3" />
+          className={cn(
+            "text-sm flex items-center font-light",
+            isCompact && "text-xs"
           )}
-          <span className="whitespace-nowrap font-light">
+        >
+          <span className="whitespace-nowrap">
             {getCompactDatetime(note.created_at)}
           </span>
-
-          <Hourglass className="ml-2 mr-1 text-xs w-3 font-light" />
-          <span className="text-md">
+          <span className="mr-1">, </span>
+          <span>
             {durationInMinutes} minute{Number(durationInMinutes) > 1 ? "s" : ""}
           </span>
         </div>

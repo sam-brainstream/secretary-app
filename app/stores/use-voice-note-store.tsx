@@ -13,6 +13,7 @@ interface VoiceNoteState {
   setVoiceNoteTitle: (title: string) => void;
   deleteNoteById: (id: string) => void;
   deleteActionResult: (actionId: string) => void;
+  addActionResult: (actionResult: any) => void;
   setVoiceNoteCount: (val: number) => void;
   setIsNoteLoading: (val: boolean) => void;
 }
@@ -54,6 +55,26 @@ export const useVoiceNoteStore = create<VoiceNoteState>((set) => ({
               action_results: note.action_results?.filter(
                 (action) => action.action_id !== actionId
               ),
+            }
+          : note
+      ),
+    })),
+  addActionResult: (actionResult) =>
+    set((state) => ({
+      voiceNote: state.voiceNote
+        ? {
+            ...state.voiceNote,
+            action_results: [
+              ...(state.voiceNote.action_results || []),
+              actionResult,
+            ],
+          }
+        : null,
+      notes: state.notes.map((note) =>
+        note.id === state.voiceNote?.id
+          ? {
+              ...note,
+              action_results: [...(note.action_results || []), actionResult],
             }
           : note
       ),

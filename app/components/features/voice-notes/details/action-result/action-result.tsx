@@ -16,9 +16,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useActionItemsStore from "~/stores/use-action-items-store";
 import { deleteActionFromNote } from "~/services/backend/note-service";
 import { useAuth } from "~/stores/use-auth";
-import { executeAction } from "~/services/backend/action-item-service";
 import { useLocalResultsStore } from "~/stores/use-local-results-store";
 import { useState } from "react";
+import { executeAction } from "~/services/backend/smart-action-service";
 
 interface ActionResultProps {
   actionResult?: z.infer<typeof SmartActionResult>;

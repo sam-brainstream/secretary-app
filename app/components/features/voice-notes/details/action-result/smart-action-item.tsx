@@ -9,9 +9,9 @@ import type { SmartAction } from "~/types/smart-action-types";
 import ActionResultContent from "./action-result-content";
 import { ActionResultToolbelt } from "./action-result-toolbelt";
 import { useLocalResultsStore } from "~/stores/use-local-results-store";
-import { executeAction } from "~/services/backend/action-item-service";
 import { useAuth } from "~/stores/use-auth";
 import { useState } from "react";
+import { executeAction } from "~/services/backend/smart-action-service";
 
 interface SmartActionItemProps {
   action: z.infer<typeof SmartAction>;
@@ -60,7 +60,9 @@ export default function SmartActionItem({
           ) : (
             <Wand className="mr-1 h-5 w-5" />
           )}
-          <span className="text-blue-600">{action.name}</span>
+          <span className={`text-${dormant ? "red" : "blue"}-600`}>
+            {action.name}
+          </span>
         </div>
       </AccordionTrigger>
       <AccordionContent>

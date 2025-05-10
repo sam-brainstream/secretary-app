@@ -1,31 +1,21 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { groupBy } from "lodash";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "~/lib/utils";
+import { getAllUserNotes } from "~/services/backend/user-service";
+import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { VoiceNoteCard } from "./voice-note-card";
 import { VoiceNoteContextMenu } from "./voice-note-context-menu";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { getAllUserNotes } from "~/services/backend/user-service";
-import { useAuth } from "~/stores/use-auth";
-import { useEffect, useRef, useCallback, useState } from "react";
 import VoiceNoteListSkeleton from "./voice-note-list-skeleton";
-import { listen } from "@tauri-apps/api/event";
-import { groupBy } from "lodash";
-import { format } from "date-fns";
-import { Button } from "~/components/ui/button";
-
-listen<string>("upload-result", (event) => {
-  console.log(`thing from backend: ${event.payload}`);
-});
 
 export function VoiceNoteList() {
   const [isRefetching, setIsRefetching] = useState(false); // Local loading state
   const { userId, accessToken } = useAuth();
   const { voiceNote, isNoteLoading } = useVoiceNoteStore();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
-  if (!accessToken) {
-    console.log("🚫 Access Token is invalid");
-  } else {
-    console.log("✅ Access Token is valid");
-  }
+
   const {
     data,
     fetchNextPage,
@@ -46,10 +36,6 @@ export function VoiceNoteList() {
     staleTime: 1000 * 60 * 5,
     enabled: !!accessToken,
   });
-
-  if (isLoading) {
-    console.log("⏳ Call is loading");
-  }
 
   const handleObserver = useCallback(
     (entries: IntersectionObserverEntry[]) => {
@@ -76,7 +62,6 @@ export function VoiceNoteList() {
 
   useEffect(() => {
     if (accessToken) {
-      console.log("🦴 Refetching...");
       setIsRefetching(true);
       refetch().then(() => {
         setIsRefetching(false);

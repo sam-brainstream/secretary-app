@@ -7,6 +7,7 @@ export const SmartAction = z.object({
   created_at: z.date().default(new Date()),
   created_by: z.string(),
   description: z.string(),
+  icon: z.string().default("Box"),
   id: z.string(),
   name: z.string(),
   prompt: z.string(),

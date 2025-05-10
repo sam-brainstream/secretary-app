@@ -1,4 +1,3 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
 import { AppHeader } from "~/components/features/app/app-header";
 import VoiceNoteDetails from "~/components/features/voice-notes/details/voice-note-details";
 import { VoiceNoteList } from "~/components/features/voice-notes/voice-note-list";
@@ -7,15 +6,8 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "~/components/ui/resizable";
-import {
-  getAllUserNotes,
-  getUserPromptIds,
-} from "~/services/backend/user-service";
-import { useAuth } from "~/stores/use-auth";
 
 export default function NotesPage() {
-  const { accessToken, userId } = useAuth();
-
   return (
     <div>
       <AppHeader>Manage Notes</AppHeader>
