@@ -52,11 +52,6 @@ export const deleteActionFromNote = async (
 ): Promise<
   { success: boolean; message: string } | { error: boolean; message: string }
 > => {
-  console.log(`Deleting action from note with parameters:`, {
-    noteId,
-    smartActionId,
-    accessToken: accessToken ? "provided" : "not provided",
-  });
   if (!accessToken) {
     throw new Error(`Failed to deleteActionFromNote: no token`);
   }
@@ -92,5 +87,39 @@ export const deleteActionFromNote = async (
       error: true,
       message: `Failed to delete action ${smartActionId} from note ${noteId}.`,
     };
+  }
+};
+
+/**
+ * Deletes a note by its ID.
+ *
+ * This function sends a DELETE request to the backend to remove a note
+ * identified by the given ID. It logs a success message if the note is
+ * deleted successfully, otherwise it logs an error message.
+ *
+ * @param {string} id - The ID of the note to be deleted.
+ * @returns {Promise<void>} A promise that resolves when the operation is complete.
+ * @throws Will throw an error if the deletion fails.
+ */
+export const deleteNote = async (
+  id: string,
+  accessToken: string
+): Promise<void> => {
+  try {
+    const response = await fetch(`${getBackendURL()}/note/${id}/delete`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to delete note: ${response.statusText}`);
+    }
+
+    console.log(`Note ${id} deleted successfully.`);
+  } catch (error) {
+    console.error("Error deleting note:", error);
   }
 };
