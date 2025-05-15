@@ -15,7 +15,7 @@ export default function NotesPage() {
         <ResizablePanel defaultSize={1} className="h-screen p-4">
           <VoiceNoteList />
         </ResizablePanel>
-        <ResizableHandle withHandle />
+        <ResizableHandle />
         <ResizablePanel defaultSize={1} className="h-screen p-4">
           <VoiceNoteDetails />
         </ResizablePanel>
