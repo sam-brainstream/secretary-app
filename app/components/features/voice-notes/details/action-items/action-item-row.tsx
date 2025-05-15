@@ -75,19 +75,6 @@ export default function ActionItemRow({
   };
 
   /**
-   * Checks if there are any changes between the current and initial state.
-   * This is used to only issue updates when needed.
-   *
-   * @param {Record<string, any>} changes - The changes to check.
-   * @returns {boolean} - True if there are changes, false otherwise.
-   */
-  const hasChanges = async (changes: Record<string, any>): Promise<boolean> => {
-    return Object.keys(changes).some(
-      (key) => changes[key] !== (snapShotActionItem as any)[key]
-    );
-  };
-
-  /**
    * Saves changes to the backend if there are any.
    *
    * @param {Record<string, any>} changes - The changes to save.
@@ -181,23 +168,22 @@ export default function ActionItemRow({
       className="border hover:bg-neutral-50 w-full table-row"
     >
       {/* Checkbox cell */}
-      <td
-        className="w-[10%] p-4 flex items-center justify-between space-x-2"
-        aria-label="checkbox"
-      >
-        <Checkbox
-          checked={isCompleted}
-          onClick={handleCompletionChange}
-          className="h-6 w-6 cursor-pointer"
-        />
-        <Button
-          variant="ghost"
-          onClick={handleDeleteRow}
-          aria-label="delete"
-          className="p-2 hover:bg-gray-100 rounded"
-        >
-          <Trash className="h-6 w-6 text-gray-600" />
-        </Button>
+      <td aria-label="checkbox" className="w-[1%] px-2 align-top">
+        <div className="flex items-center gap-2">
+          <Checkbox
+            checked={isCompleted}
+            onClick={handleCompletionChange}
+            className="size-4"
+          />
+          <Button
+            variant="ghost"
+            onClick={handleDeleteRow}
+            aria-label="delete"
+            className="p-1 hover:bg-gray-100"
+          >
+            <Trash className="size-4 text-gray-500" />
+          </Button>
+        </div>
       </td>
 
       {/* Task cell */}
