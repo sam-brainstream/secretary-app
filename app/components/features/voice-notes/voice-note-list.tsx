@@ -13,7 +13,7 @@ import VoiceNoteListSkeleton from "./voice-note-list-skeleton";
 export function VoiceNoteList() {
   const [isRefetching, setIsRefetching] = useState(false); // Local loading state
   const { userId, accessToken } = useAuth();
-  const { voiceNote, isNoteLoading } = useVoiceNoteStore();
+  const { voiceNote, isNoteUploading: isNoteLoading } = useVoiceNoteStore();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const {
