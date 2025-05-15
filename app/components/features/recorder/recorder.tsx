@@ -49,9 +49,10 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
   // User hook
   const { userId, accessToken } = useAuth();
   // User note hook
-  const { isNoteLoading, setIsNoteLoading } = useVoiceNoteStore();
-
-  const queryClient = useQueryClient();
+  const {
+    isNoteUploading: isNoteLoading,
+    setIsNoteUploading: setIsNoteLoading,
+  } = useVoiceNoteStore();
 
   /**
    * Handles the click event for starting or stopping the recording.
