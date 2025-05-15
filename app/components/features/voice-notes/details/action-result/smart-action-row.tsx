@@ -17,7 +17,6 @@ import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import {
   type SmartAction,
-  SmartActionCategory as SmartActionCatalog,
   SmartActionResult,
 } from "~/types/smart-action-types";
 import SmartActionResultContent from "./smart-action-result-content";
@@ -81,25 +80,71 @@ export default function SmartActionRow({
 
   const deleteMutation = deleteActionResult(noteId, accessToken || "");
 
+  const logNoteResults = () => {
+    const queryKey = ["notes", userId, accessToken];
+    const data: any = queryClient.getQueryData(queryKey);
+
+    if (!data) {
+      console.log("No cached data found for notes.");
+      return;
+    }
+
+    const targetNote: any = data.pages
+      .flatMap((page: any) => page.notes)
+      .find((note: any) => note.id === noteId);
+
+    if (!targetNote) {
+      console.log(`No note found with ID: ${noteId}`);
+      return;
+    }
+
+    console.log(
+      "Current action_results for note:",
+      JSON.parse(JSON.stringify(targetNote.action_results))
+    );
+  };
+
   const handleGenerate = () => {
     setRowContent("");
     setLoading(true);
 
     executeMutation.mutate(action!, {
-      onSuccess: () => {
-        // building a fake action result on the front end with the correct id
-        const newActionResult = SmartActionResult.parse({
-          id: newResultId,
-          content: rowContent,
-          actionId: actionId,
-          noteId: noteId,
-        });
-
-        localAddActionResult(newActionResult);
-        queryClient.invalidateQueries({ queryKey: ["notes"] });
+      onSuccess: ({ content: finalContent, id: finalId }) => {
+        // Invalidate related cache (if needed)
         queryClient.invalidateQueries({
           queryKey: ["actionItems", userId, accessToken],
         });
+
+        // Directly inject the dummy action result into the first page of notes
+        console.log("Before injection:");
+        logNoteResults();
+        const dummyActionResult = SmartActionResult.parse({
+          action_id: actionId,
+          action_name: action?.name,
+          content: finalContent,
+          id: finalId,
+        });
+        queryClient.setQueryData(
+          ["notes", userId, accessToken],
+          (oldData: any) => {
+            if (!oldData) return oldData;
+
+            const newData = { ...oldData };
+            const targetNote = newData.pages
+              .flatMap((page: any) => page.notes)
+              .find((note: any) => note.id === noteId);
+
+            if (targetNote) {
+              targetNote.action_results = [
+                ...targetNote.action_results,
+                dummyActionResult,
+              ];
+            }
+            return newData;
+          }
+        );
+        console.log("After Injection:");
+        logNoteResults();
         setLoading(false);
         setHasGenerated(true);
       },

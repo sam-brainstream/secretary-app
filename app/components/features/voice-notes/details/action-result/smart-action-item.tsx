@@ -5,13 +5,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "~/components/ui/accordion";
-import type { SmartAction } from "~/types/smart-action-types";
 import ActionResultContent from "./smart-action-result-content";
 import { ActionResultToolbelt } from "./action-result-toolbelt";
 import { useLocalResultsStore } from "~/stores/use-local-results-store";
 import { useAuth } from "~/stores/use-auth";
 import { useState } from "react";
 import { executeAction } from "~/services/backend/smart-action-service";
+import { SmartAction } from "~/types/smart-action-types";
 
 interface SmartActionItemProps {
   action: z.infer<typeof SmartAction>;
@@ -26,19 +26,28 @@ export default function SmartActionItem({
   dormant = false,
   onClick,
 }: SmartActionItemProps) {
-  const { setActionContent, getActionContent } = useLocalResultsStore();
+  // let content = getAc(noteId, action.id);
+  const { getActionContent } = useLocalResultsStore();
+  let content = getActionContent(noteId, action.id);
   const { accessToken } = useAuth();
+  const [rowContent, setRowContent] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [hasGenerated, setHasGenerated] = useState(!dormant);
+  const [newResultId, setNewResultId] = useState("");
 
-  let content = getActionContent(noteId, action.id);
-  const mutation = executeAction(noteId, accessToken || "", setActionContent);
+  const mutation = executeAction(
+    noteId,
+    accessToken || "",
+    setRowContent,
+    setNewResultId
+  );
 
   const handleGenerateAction = (action: z.infer<typeof SmartAction>) => {
     if (!hasGenerated && !isGenerating) {
       setIsGenerating(true);
       mutation.mutate(action, {
         onSuccess: () => {
+          const dummySmartAction: SmartAction = {};
           setIsGenerating(false);
           setHasGenerated(true);
           console.log(`Action ${action.name} generated successfully.`);
@@ -69,7 +78,7 @@ export default function SmartActionItem({
         <ActionResultContent action={action} content={content || ""} />
         <ActionResultToolbelt
           actionId={action.id}
-          content={content}
+          content={rowContent}
           noteId={noteId}
           setHasGenerated={setHasGenerated}
         />

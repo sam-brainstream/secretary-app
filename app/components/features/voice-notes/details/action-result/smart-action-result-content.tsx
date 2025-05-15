@@ -80,15 +80,7 @@ export default function SmartActionResultContent({
         className={cn("ml-6 mr-10 text-left")}
       />
       {/* Render markdown content with ReactMarkdown and apply remarkGfm plugin */}
-      <Button
-        onClick={() =>
-          queryClient.invalidateQueries({
-            queryKey: ["actionItems", userId, accessToken],
-          })
-        }
-      >
-        Refresh
-      </Button>
+
       {!isActionItems || noteActionItems.length <= 0 ? (
         <>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>

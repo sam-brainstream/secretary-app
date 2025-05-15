@@ -1,10 +1,9 @@
-import { Clock, Hourglass, Mic, Moon, Sun } from "lucide-react";
+import { useMeasure } from "@uidotdev/usehooks";
 import { z } from "zod";
+import { getLucideIconElement } from "~/lib/icon";
 import { cn, getCompactDatetime, secondsToMinutes } from "~/lib/utils";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { VoiceNote } from "~/types/voice-note-types";
-import { useMeasure } from "@uidotdev/usehooks";
-import { getLucideIconElement } from "~/lib/icon";
 
 type VoiceNoteProps = React.HTMLAttributes<HTMLDivElement> & {
   note: z.infer<typeof VoiceNote>;

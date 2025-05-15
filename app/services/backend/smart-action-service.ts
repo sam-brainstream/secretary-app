@@ -39,15 +39,11 @@ export async function getAllSmartActions(
 /**
  * Executes a smart action on a specified voice note.
  *
- * This function utilizes a mutation to execute a smart action on a voice note
- * identified by the given noteId. It requires the use of setActionContent and
- * setHasGenerated functions to handle the action content and generation status.
- *
  * @param {string} noteId - The unique identifier of the voice note on which the action is to be executed.
  * @param {string} accessToken - The access token used for authenticating the request.
  * @param {Function} setActionContent - A React state function to set the content of the action result.
  * @param {Function} setResultId - A React state function to set the resulting ID of the completed object.
- * @returns {Mutation} - A mutation object that can be used to execute the action.
+ * @returns {Mutation} - A mutation object that returns { content, id }.
  */
 export const executeAction = (
   noteId: string,
@@ -80,6 +76,9 @@ export const executeAction = (
       const decoder = new TextDecoder("utf-8");
       setActionContent("");
       let buffer = "";
+      let finalContent = "";
+      let resultId = "";
+
       while (true) {
         const { done, value } = await reader.read();
 
@@ -98,8 +97,10 @@ export const executeAction = (
 
               if (response.type === "chunk") {
                 setActionContent((prev) => prev + response.data);
+                finalContent += response.data;
               } else {
                 setResultId(response.data);
+                resultId = response.data;
               }
             } catch (err) {
               console.error("JSON parse error:", err, "Line:", line);
@@ -108,7 +109,6 @@ export const executeAction = (
         }
 
         if (done) {
-          // Also process any remaining buffer
           if (buffer.trim()) {
             try {
               const parsedValue = JSON.parse(buffer);
@@ -116,8 +116,10 @@ export const executeAction = (
 
               if (response.type === "chunk") {
                 setActionContent((prev) => prev + response.data);
+                finalContent += response.data;
               } else {
                 setResultId(response.data);
+                resultId = response.data;
               }
             } catch (err) {
               console.error("Final JSON parse error:", err, "Buffer:", buffer);
@@ -126,6 +128,8 @@ export const executeAction = (
           break;
         }
       }
+
+      return { content: finalContent, id: resultId };
     },
     onError: (error) => {
       console.error("Error generating action:", error);
