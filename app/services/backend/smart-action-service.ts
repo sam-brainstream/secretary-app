@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getBackendURL } from "~/lib/dev";
 import type { ActionItem } from "~/types/action-item-types";
 import { SmartAction } from "~/types/smart-action-types";
+import { StreamingResponse } from "~/types/voice-note-types";
 
 /**
  * Fetches all smart actions.
@@ -45,12 +46,14 @@ export async function getAllSmartActions(
  * @param {string} noteId - The unique identifier of the voice note on which the action is to be executed.
  * @param {string} accessToken - The access token used for authenticating the request.
  * @param {Function} setActionContent - A React state function to set the content of the action result.
+ * @param {Function} setResultId - A React state function to set the resulting ID of the completed object.
  * @returns {Mutation} - A mutation object that can be used to execute the action.
  */
 export const executeAction = (
   noteId: string,
   accessToken: string,
-  setActionContent: React.Dispatch<React.SetStateAction<string>>
+  setActionContent: React.Dispatch<React.SetStateAction<string>>,
+  setResultId: React.Dispatch<React.SetStateAction<string>>
 ) => {
   return useMutation({
     mutationFn: async (action: z.infer<typeof SmartAction>) => {
@@ -75,17 +78,54 @@ export const executeAction = (
       }
 
       const decoder = new TextDecoder("utf-8");
-      let result = "";
       setActionContent("");
+      let buffer = "";
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
-        result += decoder.decode(value, { stream: true });
-        setActionContent(
-          (prev) => prev + decoder.decode(value, { stream: true })
-        );
+
+        if (value) {
+          const decodedValue = decoder.decode(value, { stream: true });
+          buffer += decodedValue;
+
+          let lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            try {
+              const parsedValue = JSON.parse(line);
+              const response = StreamingResponse.parse(parsedValue);
+
+              if (response.type === "chunk") {
+                setActionContent((prev) => prev + response.data);
+              } else {
+                setResultId(response.data);
+              }
+            } catch (err) {
+              console.error("JSON parse error:", err, "Line:", line);
+            }
+          }
+        }
+
+        if (done) {
+          // Also process any remaining buffer
+          if (buffer.trim()) {
+            try {
+              const parsedValue = JSON.parse(buffer);
+              const response = StreamingResponse.parse(parsedValue);
+
+              if (response.type === "chunk") {
+                setActionContent((prev) => prev + response.data);
+              } else {
+                setResultId(response.data);
+              }
+            } catch (err) {
+              console.error("Final JSON parse error:", err, "Buffer:", buffer);
+            }
+          }
+          break;
+        }
       }
-      return result;
     },
     onError: (error) => {
       console.error("Error generating action:", error);
