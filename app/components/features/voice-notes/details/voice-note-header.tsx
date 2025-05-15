@@ -1,4 +1,4 @@
-import { Calendar, Hourglass, Scroll } from "lucide-react";
+import { Calendar, Hourglass, Scroll, SquarePen } from "lucide-react";
 import { getCompactDatetime, secondsToMinutes } from "~/lib/utils";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import EditableTitle from "../editable-title";
@@ -20,10 +20,7 @@ export default function VoiceNoteHeader({ handleSave }: VoiceNoteHeaderProps) {
       <EditableTitle onSave={handleSave}>
         <h1 className="text-2xl font-medium mb-2">{voiceNote.title}</h1>
       </EditableTitle>
-      {voiceNote.action_results.length} results
-      <Button onClick={() => console.log(voiceNote.action_results)}>
-        View Results
-      </Button>
+
       <div className="flex flex-row text-sm gap-4">
         <div className="flex items-center justify-center text-center">
           <Calendar className="h-4 w-4 mr-1 text-neutral-500" />
