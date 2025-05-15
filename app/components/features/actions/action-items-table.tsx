@@ -23,13 +23,14 @@ interface ActionItemsTableProps {
 }
 
 export default function ActionItemsTable({
+  items: propItems = [],
   compact = false,
 }: ActionItemsTableProps) {
   const { userId, accessToken } = useAuth();
   const queryClient = useQueryClient();
 
   const {
-    data: items = [] as z.infer<typeof ActionItem>[],
+    data: fetchedItems = [] as z.infer<typeof ActionItem>[],
     error,
     isLoading,
   } = useQuery({
@@ -39,17 +40,22 @@ export default function ActionItemsTable({
     refetchOnWindowFocus: false,
   });
 
+  const items = compact ? propItems : fetchedItems;
+
   const headers = compact
     ? ["Task", "Due", "Assigned", "Status"]
     : ["Task", "Due", "Assigned", "Status", "Note", "Date"];
 
-  const handleDeleteItem = (itemId: string) => {
+  const handleDeleteItem = async (itemId: string) => {
     queryClient.setQueryData(
       ["actionItems"],
       (oldItems: z.infer<typeof ActionItem>[] | undefined) => {
         return oldItems ? oldItems.filter((item) => item.id !== itemId) : [];
       }
     );
+    await queryClient.refetchQueries({
+      queryKey: ["actionItems", userId, accessToken],
+    });
   };
 
   return (
