@@ -121,3 +121,42 @@ export async function deleteActionItem(
     throw error;
   }
 }
+
+export const getActionItemIdsByNoteId = async (
+  noteId: string,
+  accessToken: string
+): Promise<{
+  data?: { id: string; content: string; due_date: string }[];
+  error?: boolean;
+  message?: string;
+}> => {
+  try {
+    const response = await fetch(
+      `${getBackendURL()}/action_item/note/${noteId}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to retrieve SmartAction IDs for note ${noteId}: ${response.statusText}`
+      );
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error(
+      `Error retrieving SmartAction IDs for note ${noteId}:`,
+      error
+    );
+    return {
+      error: true,
+      message: `Failed to retrieve SmartAction IDs for note ${noteId}.`,
+    };
+  }
+};
