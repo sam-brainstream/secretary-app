@@ -32,3 +32,8 @@ export const VoiceNote = z.object({
   transcript: z.string().optional().default(""),
   user_id: z.string(),
 });
+
+export const StreamingResponse = z.object({
+  type: z.enum(["id", "chunk"]),
+  data: z.string(),
+});

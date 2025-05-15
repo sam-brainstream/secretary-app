@@ -3,8 +3,8 @@ import { z } from "zod";
 export const ActionItem = z.object({
   assigned_to: z.string(),
   completed: z.boolean(),
-  created_at: z.string().date(),
-  due_date: z.string().date(),
+  created_at: z.string(),
+  due_date: z.string(),
   id: z.string().uuid(),
   status: z.string(),
   content: z.string(),
@@ -20,3 +20,9 @@ export const ActionItemStatus = z.enum([
   "backlog",
   "no_status",
 ]);
+
+export const RawActionItemRow = z.object({
+  content: z.string(),
+  assigned_to: z.string().optional().nullable(),
+  due_date: z.string().optional(),
+});
