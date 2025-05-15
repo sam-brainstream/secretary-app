@@ -10,8 +10,9 @@ import { getAllSmartActions } from "~/services/backend/smart-action-service";
 import { getUserPromptIds } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 import NoPromptsSelected from "./no-prompts-selected";
-import TestRow from "./test-row";
+import SmartActionRow from "./smart-action-row";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
+import { Collapsible } from "~/components/ui/collapsible";
 
 type ActionAccordionListProps = {
   actionResults: z.infer<typeof SmartActionResult>[];
@@ -32,6 +33,7 @@ export default function ActionAccordionList({
   );
   const [userPromptIds, setUserPromptIds] = useState<string[]>([]);
   const [openItemId, setOpenItemId] = useState<string | null>(null);
+  const [openRows, setOpenRows] = useState<string[]>([]);
 
   const results = useQueries({
     queries: [
@@ -51,9 +53,12 @@ export default function ActionAccordionList({
     ],
   });
 
-  const handleAccordionToggle = (id: string) => {
-    setOpenItemId((prevId) => (prevId === id ? null : id));
-    // TODO: is this really neccessary?
+  const handleToggleRow = (value: string) => {
+    if (openRows.includes(value)) {
+      setOpenRows(openRows.filter((row) => row !== value));
+    } else {
+      setOpenRows([...openRows, value]);
+    }
   };
 
   useEffect(() => {
@@ -95,19 +100,26 @@ export default function ActionAccordionList({
 
   return (
     <div className="overflow-y-scroll pb-96">
-      <Accordion type="multiple" className="w-full">
+      <Accordion type="multiple" className="w-full" value={openRows}>
         {voiceNote?.action_results.map(
           (result: z.infer<typeof SmartActionResult>) => (
-            <TestRow
+            <SmartActionRow
               key={result.id}
               actionId={result.action_id}
-              content={result.content}
               actionResultId={result.id}
+              content={result.content}
+              value={result.id}
+              handleToggleRow={handleToggleRow}
             />
           )
         )}
         {unusedActions.map((action: z.infer<typeof SmartAction>) => (
-          <TestRow key={`${noteId}-${action.id}`} actionId={action.id} />
+          <SmartActionRow
+            key={`${noteId}-${action.id}`}
+            actionId={action.id}
+            value={`${noteId}-${action.id}`}
+            handleToggleRow={handleToggleRow}
+          />
         ))}
       </Accordion>
     </div>

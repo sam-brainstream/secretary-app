@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader, Pencil, Plus } from "lucide-react";
+import { Loader, Plus } from "lucide-react";
 import { useState } from "react";
-import { v4 as uuidv4 } from "uuid";
 import type { z } from "zod";
 import {
   AccordionContent,
@@ -17,17 +16,20 @@ import {
 import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import {
-  SmartActionResult,
   type SmartAction,
+  SmartActionCategory as SmartActionCatalog,
+  SmartActionResult,
 } from "~/types/smart-action-types";
-import ActionResultContent from "./action-result-content";
+import SmartActionResultContent from "./smart-action-result-content";
+import SmartActionRowToolbelt from "./smart-action-row-toolbelt";
 import SmartActionSkeletonRow from "./smart-action-skeleton-row";
-import TestToolbelt from "./test-toolbelt";
 
 interface TestRowProps {
   actionId: string;
   content?: string;
   actionResultId?: string;
+  value: string;
+  handleToggleRow: (value: string) => void;
 }
 
 // we need to know...
@@ -43,10 +45,12 @@ interface TestRowProps {
 //    to delete, we need to remove the content on the UI and also remove the entry in the Firebase
 //    a. if we delete it, we need to be able to click it again to generate it.
 
-export default function TestRow({
+export default function SmartActionRow({
   actionId,
   content,
   actionResultId,
+  value,
+  handleToggleRow,
 }: TestRowProps) {
   const { userId, accessToken } = useAuth();
   const {
@@ -55,7 +59,9 @@ export default function TestRow({
     addActionResult: localAddActionResult,
   } = useVoiceNoteStore();
   const [rowContent, setRowContent] = useState(content ? content : "");
+  const [hasGenerated, setHasGenerated] = useState(rowContent.length > 0);
   const [loading, setLoading] = useState(false);
+  const [newResultId, setNewResultId] = useState("");
   const queryClient = useQueryClient();
   const action = queryClient
     .getQueryData<z.infer<typeof SmartAction>[]>([
@@ -66,57 +72,11 @@ export default function TestRow({
     ?.find((action) => action.id === actionId);
   const noteId = voiceNote?.id || "";
 
-  const testWrite = () => {
-    const newActionResult = SmartActionResult.parse({
-      action_id: actionId,
-      action_name: action?.name,
-      content: rowContent,
-      id: uuidv4(),
-    });
-
-    // Update React Query cache
-    queryClient.setQueryData(["notes", userId, accessToken], (oldData: any) => {
-      if (!oldData?.pages) return oldData;
-      return {
-        ...oldData,
-        pages: oldData.pages.map((page: any) => ({
-          ...page,
-          notes: page.notes.map((note: any) => ({
-            ...note,
-            action_results: [...(note.action_results || []), newActionResult],
-          })),
-        })),
-      };
-    });
-
-    // Also update Zustand store
-    localAddActionResult(newActionResult);
-  };
-
-  const testDelete = () => {
-    queryClient.setQueryData(["notes", userId, accessToken], (oldData: any) => {
-      if (!oldData?.pages) return oldData;
-
-      return {
-        ...oldData,
-        pages: oldData.pages.map((page: any) => ({
-          ...page,
-          notes: page.notes.map((note: any) => ({
-            ...note,
-            action_results:
-              note.action_results?.filter(
-                (result: any) => result.action_id !== actionId
-              ) ?? [],
-          })),
-        })),
-      };
-    });
-  };
-
   const executeMutation = executeAction(
     noteId,
     accessToken || "",
-    setRowContent
+    setRowContent,
+    setNewResultId
   );
 
   const deleteMutation = deleteActionResult(noteId, accessToken || "");
@@ -124,9 +84,24 @@ export default function TestRow({
   const handleGenerate = () => {
     setRowContent("");
     setLoading(true);
+
     executeMutation.mutate(action!, {
       onSuccess: () => {
+        // building a fake action result on the front end with the correct id
+        const newActionResult = SmartActionResult.parse({
+          id: newResultId,
+          content: rowContent,
+          actionId: actionId,
+          noteId: noteId,
+        });
+
+        localAddActionResult(newActionResult);
+        queryClient.invalidateQueries({ queryKey: ["notes"] });
+        queryClient.invalidateQueries({
+          queryKey: ["actionItems", userId, accessToken],
+        });
         setLoading(false);
+        setHasGenerated(true);
       },
       onError: () => {
         setLoading(false);
@@ -136,8 +111,8 @@ export default function TestRow({
 
   const handleRegenerate = () => {
     handleDelete();
+    handleToggleRow(value);
     handleGenerate();
-    testWrite();
   };
 
   const handleDelete = () => {
@@ -148,6 +123,7 @@ export default function TestRow({
     deleteMutation.mutate(actionId, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["notes"] });
+        handleToggleRow(value);
       },
     });
   };
@@ -163,12 +139,8 @@ export default function TestRow({
   }
 
   return (
-    <AccordionItem
-      value={actionId}
-      key={actionId}
-      onClick={() => handleClick()}
-    >
-      <AccordionTrigger>
+    <AccordionItem value={value} key={actionId} onClick={() => handleClick()}>
+      <AccordionTrigger onClick={() => handleToggleRow(value)}>
         <div className="flex items-center justify-center">
           {loading ? (
             <Loader className="mr-1 h-4.5 text-neutral-300 animate-spin" />
@@ -184,8 +156,13 @@ export default function TestRow({
       </AccordionTrigger>
 
       <AccordionContent>
-        <ActionResultContent content={rowContent} />
-        <TestToolbelt
+        <SmartActionResultContent
+          content={rowContent}
+          action={action}
+          className={cn(loading && "text-neutral-300")}
+        />
+        <SmartActionRowToolbelt
+          disabled={loading}
           content={rowContent}
           handleDelete={handleDelete}
           handleRegenerate={handleRegenerate}

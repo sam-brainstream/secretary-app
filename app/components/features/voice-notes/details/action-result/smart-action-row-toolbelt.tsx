@@ -15,7 +15,7 @@ interface TestToolbeltProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   handleRegenerate: () => void;
 }
 
-export default function TestToolbelt({
+export default function SmartActionRowToolbelt({
   content,
   handleDelete,
   handleRegenerate,

@@ -5,7 +5,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "~/components/ui/accordion";
-import ActionResultContent from "./action-result-content";
+import ActionResultContent from "./smart-action-result-content";
 import { ActionResultToolbelt } from "./action-result-toolbelt";
 import type { z } from "zod";
 import type {

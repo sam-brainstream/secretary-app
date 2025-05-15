@@ -6,7 +6,7 @@ import {
   AccordionTrigger,
 } from "~/components/ui/accordion";
 import type { SmartAction } from "~/types/smart-action-types";
-import ActionResultContent from "./action-result-content";
+import ActionResultContent from "./smart-action-result-content";
 import { ActionResultToolbelt } from "./action-result-toolbelt";
 import { useLocalResultsStore } from "~/stores/use-local-results-store";
 import { useAuth } from "~/stores/use-auth";
@@ -66,9 +66,9 @@ export default function SmartActionItem({
         </div>
       </AccordionTrigger>
       <AccordionContent>
-        <ActionResultContent content={content || ""} />
+        <ActionResultContent action={action} content={content || ""} />
         <ActionResultToolbelt
-          action={action}
+          actionId={action.id}
           content={content}
           noteId={noteId}
           setHasGenerated={setHasGenerated}
