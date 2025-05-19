@@ -250,9 +250,17 @@ fn process_pid_command(pid: &str, action: &str) -> std::result::Result<(), tauri
 
 fn dispatch_command(command: &str) {
     let mut stream: UnixStream = get_unix_stream();
-    // Send the command.
+
+    // Send the command
     let _ = stream.write_all(command.as_bytes());
+
+    // Wait for response to avoid broken pipe on server
+    let mut response = String::new();
+    let _ = stream.read_to_string(&mut response);
+
+    println!("Server response: {}", response);
 }
+
 
 fn expect_command(command: &str) -> Vec<HashMap<String, Value>> {
     let mut stream: UnixStream = get_unix_stream();
