@@ -5,7 +5,7 @@ export default function ActionsPage() {
   return (
     <div>
       <AppHeader>Action Items</AppHeader>
-      <ActionItemsTable />
+      <ActionItemsTable setRowContent={() => {}} />
     </div>
   );
 }
