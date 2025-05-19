@@ -39,20 +39,10 @@ export function VoiceNoteCard({ note, className, ...props }: VoiceNoteProps) {
         })}
       </div>
       <div className="flex flex-col pr-4 py-3 w-full">
-        <div
-          className={cn(
-            "truncate font-medium select-none",
-            isCompact && "text-sm"
-          )}
-        >
+        <div className={cn("truncate font-medium select-none")}>
           {note.title}
         </div>
-        <div
-          className={cn(
-            "text-sm flex items-center font-light",
-            isCompact && "text-xs"
-          )}
-        >
+        <div className={cn("text-sm flex items-center font-light")}>
           <span className="whitespace-nowrap">
             {getCompactDatetime(note.created_at)}
           </span>
