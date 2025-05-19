@@ -1,18 +1,14 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { z } from "zod";
 import ActionItemsTable from "~/components/features/actions/action-items-table";
 import { Button } from "~/components/ui/button";
-import { cn, parseTable } from "~/lib/utils";
-import {
-  getActionItemIdsByNoteId,
-  getUserActionItems,
-} from "~/services/backend/action-item-service";
+import { cn } from "~/lib/utils";
+import { getUserActionItems } from "~/services/backend/action-item-service";
 import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
-import { ActionItem } from "~/types/action-item-types";
 import {
   SmartActionCategory,
   type SmartAction,
@@ -21,6 +17,7 @@ import {
 interface SmartActionResultContentProps {
   content?: string; // The markdown content to be rendered.
   action: z.infer<typeof SmartAction>;
+  setRowContent: React.Dispatch<React.SetStateAction<string>>;
 }
 /**
  * ActionContent component renders markdown content with custom styles.
@@ -33,6 +30,7 @@ interface SmartActionResultContentProps {
 export default function SmartActionResultContent({
   action,
   content,
+  setRowContent,
   ...props
 }: SmartActionResultContentProps & React.HTMLAttributes<HTMLDivElement>) {
   // Define custom styles for table elements in markdown content.
@@ -57,12 +55,11 @@ export default function SmartActionResultContent({
   const { userId, accessToken } = useAuth();
   const { voiceNote } = useVoiceNoteStore();
 
-  const queryClient = useQueryClient();
   const isActionItems = action.name === SmartActionCategory.ActionItems;
   // if there are pre-existing action items, load them here.
 
   const {
-    data: noteActionItems = [],
+    data: allActionItems = [],
     isLoading,
     error,
   } = useQuery({
@@ -72,6 +69,10 @@ export default function SmartActionResultContent({
     refetchOnWindowFocus: false, // optional, depending on your needs
   });
 
+  const noteActionItems = allActionItems.filter(
+    (item) => item.voice_note_id === voiceNote?.id
+  );
+
   return (
     <div className={cn("ml-5 max-h-96 overflow-y-scroll")}>
       {/* Inject custom styles into the component */}
@@ -79,15 +80,19 @@ export default function SmartActionResultContent({
         dangerouslySetInnerHTML={{ __html: styles }}
         className={cn("ml-6 mr-10 text-left")}
       />
-      {/* Render markdown content with ReactMarkdown and apply remarkGfm plugin */}
 
+      {/* Render markdown content with ReactMarkdown and apply remarkGfm plugin */}
       {!isActionItems || noteActionItems.length <= 0 ? (
         <>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
         </>
       ) : (
         <>
-          <ActionItemsTable compact items={noteActionItems} />
+          <ActionItemsTable
+            compact
+            items={noteActionItems}
+            setRowContent={setRowContent}
+          />
         </>
       )}
     </div>

@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { create } from "zustand";
 import { VoiceNote } from "~/types/voice-note-types";
-
+import { SmartActionResult } from "~/types/smart-action-types";
 interface VoiceNoteState {
   voiceNote: z.infer<typeof VoiceNote> | null;
   isNoteUploading: boolean;
   setVoiceNote: (note: z.infer<typeof VoiceNote>) => void;
   setVoiceNoteTitle: (title: string) => void;
   deleteActionResult: (actionId: string) => void;
-  addActionResult: (actionResult: any) => void;
+  addActionResult: (actionResult: z.infer<typeof SmartActionResult>) => void;
   setIsNoteUploading: (val: boolean) => void;
 }
 

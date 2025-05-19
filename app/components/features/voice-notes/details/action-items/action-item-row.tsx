@@ -17,8 +17,13 @@ import {
   deleteActionItem,
   updateActionItemField,
 } from "~/services/backend/action-item-service";
+import { deleteActionFromNote } from "~/services/backend/note-service";
+import { deleteActionResult } from "~/services/backend/smart-action-service";
 import { useAuth } from "~/stores/use-auth";
+import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { ActionItem, ActionItemStatus } from "~/types/action-item-types";
+import { SmartActionCategory } from "~/types/smart-action-types";
+import type { VoiceNote } from "~/types/voice-note-types";
 
 /**
  * Props for the ActionItemRow component.
@@ -26,7 +31,7 @@ import { ActionItem, ActionItemStatus } from "~/types/action-item-types";
 interface ActionItemRowProps {
   actionItem: z.infer<typeof ActionItem>;
   compact: boolean;
-  onDelete: (id: string) => void;
+  setRowContent: React.Dispatch<React.SetStateAction<string>>;
 }
 
 /**
@@ -38,9 +43,10 @@ interface ActionItemRowProps {
 export default function ActionItemRow({
   actionItem,
   compact,
-  onDelete,
+  setRowContent,
 }: ActionItemRowProps) {
-  const snapShotActionItem = { ...actionItem };
+  const { setVoiceNote } = useVoiceNoteStore();
+  const { userId } = useAuth();
   // State to manage the Calendar popover open status
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
 
@@ -71,6 +77,20 @@ export default function ActionItemRow({
    * Navigates to the notes page.
    */
   const handleNoteNavigation = () => {
+    const cached = queryClient.getQueryData<{
+      pages: { notes: z.infer<typeof VoiceNote>[] }[];
+      pageParams: any[];
+    }>(["notes", userId, accessToken]);
+
+    const notes = cached?.pages.flatMap((page) => page.notes) ?? [];
+    const matchingActionItem = notes?.find(
+      (note) => note.id === actionItem.voice_note_id
+    );
+    console.log(notes);
+    if (matchingActionItem) {
+      console.log("Set it");
+      setVoiceNote(matchingActionItem);
+    }
     navigate("/notes");
   };
 
@@ -152,14 +172,69 @@ export default function ActionItemRow({
     saveChanges({ status: newStatus });
   };
 
+  const deleteMutation = deleteActionResult(voiceNoteId, accessToken || "");
+
   /**
-   * Deletes the row and invalidates our cache.
+   * Deletes the specified action item and updates the cache.
    *
-   *
+   * This function removes the action item from the backend and checks if there are
+   * any remaining action items associated with the same voice note. If none remain,
+   * it deletes the corresponding action result from the note.
    */
-  const handleDeleteRow = () => {
-    onDelete(actionItem.id);
-    deleteActionItem(actionItem.id, accessToken);
+  const handleDeleteItem = async () => {
+    try {
+      console.log("Attempting to delete item with ID:", actionItem.id);
+      await deleteActionItem(actionItem.id, accessToken);
+      console.log("Deleted item with ID:", actionItem.id);
+
+      // Manually update the query data to remove the deleted item
+      queryClient.setQueryData<z.infer<typeof ActionItem>[]>(
+        ["actionItems", userId, accessToken],
+        (oldData) => oldData?.filter((item) => item.id !== actionItem.id) || []
+      );
+
+      // Check if there are other action items with the same voice_note_id
+      const remainingItems = queryClient.getQueryData<
+        z.infer<typeof ActionItem>[]
+      >(["actionItems", userId, accessToken]);
+      console.log("Remaining items fetched:", remainingItems);
+
+      const hasOtherItemsWithSameNoteId = remainingItems?.some(
+        (item) => item.voice_note_id === actionItem.voice_note_id
+      );
+      console.log(
+        `${remainingItems?.length} same voice_note_id:`,
+        hasOtherItemsWithSameNoteId
+      );
+
+      if (!hasOtherItemsWithSameNoteId) {
+        console.log(
+          "No other items with the same voice_note_id, deleting action result from note."
+        );
+        setRowContent("");
+        // Trigger deleteActionResult for the Action Items on that note
+        await deleteActionFromNote(
+          actionItem.voice_note_id,
+          SmartActionCategory.ActionItems,
+          accessToken
+        );
+        deleteMutation.mutate(SmartActionCategory.ActionItems, {
+          onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["notes"] });
+            // Invalidate the cache to ensure consistency
+            queryClient.invalidateQueries({
+              queryKey: ["actionItems", userId, accessToken],
+            });
+          },
+        });
+        console.log(
+          "Deleted action result from note with voice_note_id:",
+          actionItem.voice_note_id
+        );
+      }
+    } catch (error) {
+      console.error("Failed to delete item:", error);
+    }
   };
 
   return (
@@ -177,7 +252,7 @@ export default function ActionItemRow({
           />
           <Button
             variant="ghost"
-            onClick={handleDeleteRow}
+            onClick={async () => await handleDeleteItem()}
             aria-label="delete"
             className="p-1 hover:bg-gray-100"
           >

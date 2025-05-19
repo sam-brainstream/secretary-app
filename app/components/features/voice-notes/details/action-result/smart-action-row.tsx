@@ -52,11 +52,8 @@ export default function SmartActionRow({
   handleToggleRow,
 }: TestRowProps) {
   const { userId, accessToken } = useAuth();
-  const {
-    voiceNote,
-    deleteActionResult: localDeleteActionResult,
-    addActionResult: localAddActionResult,
-  } = useVoiceNoteStore();
+  const { voiceNote, deleteActionResult: localDeleteActionResult } =
+    useVoiceNoteStore();
   const [rowContent, setRowContent] = useState(content ? content : "");
   const [hasGenerated, setHasGenerated] = useState(rowContent.length > 0);
   const [loading, setLoading] = useState(false);
@@ -80,31 +77,10 @@ export default function SmartActionRow({
 
   const deleteMutation = deleteActionResult(noteId, accessToken || "");
 
-  const logNoteResults = () => {
-    const queryKey = ["notes", userId, accessToken];
-    const data: any = queryClient.getQueryData(queryKey);
-
-    if (!data) {
-      console.log("No cached data found for notes.");
-      return;
-    }
-
-    const targetNote: any = data.pages
-      .flatMap((page: any) => page.notes)
-      .find((note: any) => note.id === noteId);
-
-    if (!targetNote) {
-      console.log(`No note found with ID: ${noteId}`);
-      return;
-    }
-
-    console.log(
-      "Current action_results for note:",
-      JSON.parse(JSON.stringify(targetNote.action_results))
-    );
-  };
-
   const handleGenerate = () => {
+    if (loading) {
+      return;
+    }
     setRowContent("");
     setLoading(true);
 
@@ -117,7 +93,6 @@ export default function SmartActionRow({
 
         // Directly inject the dummy action result into the first page of notes
         console.log("Before injection:");
-        logNoteResults();
         const dummyActionResult = SmartActionResult.parse({
           action_id: actionId,
           action_name: action?.name,
@@ -143,8 +118,7 @@ export default function SmartActionRow({
             return newData;
           }
         );
-        console.log("After Injection:");
-        logNoteResults();
+
         setLoading(false);
         setHasGenerated(true);
       },
@@ -162,12 +136,14 @@ export default function SmartActionRow({
 
   const handleDelete = () => {
     setRowContent("");
-    if (actionResultId) {
-      localDeleteActionResult(actionResultId);
-    }
     deleteMutation.mutate(actionId, {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["notes"] });
+        queryClient.invalidateQueries({
+          queryKey: ["notes", userId, accessToken],
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["actionItems", userId, accessToken],
+        });
         handleToggleRow(value);
       },
     });
@@ -205,6 +181,7 @@ export default function SmartActionRow({
           content={rowContent}
           action={action}
           className={cn(loading && "text-neutral-300")}
+          setRowContent={setRowContent}
         />
         <SmartActionRowToolbelt
           disabled={loading}
