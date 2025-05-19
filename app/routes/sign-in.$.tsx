@@ -1,17 +1,18 @@
-import { useNavigate } from "react-router";
-import { start, cancel, onUrl } from "@fabianlars/tauri-plugin-oauth";
-import { Button } from "~/components/ui/button";
-import { useEffect, useRef, useState } from "react";
-import { Label } from "~/components/ui/label";
-import { Input } from "~/components/ui/input copy";
-import { supabase } from "~/lib/auth/supabaseClient";
-import logo from "public/logo.webp";
+import { cancel, onUrl, start } from "@fabianlars/tauri-plugin-oauth";
 import { Mail } from "lucide-react";
+import logo from "public/logo.webp";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input copy";
+import { Label } from "~/components/ui/label";
+import { supabase } from "~/lib/auth/supabaseClient";
 import {
-  checkUserExists,
-  createUser,
-  getUser,
-} from "~/services/backend/user-service";
+  getPersistentValue,
+  PersistentKeys,
+  setPersistentValue,
+} from "~/lib/persistent-storage";
+import { checkUserExists, createUser } from "~/services/backend/user-service";
 
 export default function SignInPage() {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export default function SignInPage() {
   }
 
   const handleOtpLogin = async () => {
+    setPersistentValue(PersistentKeys.UserEmail, email);
     setStatusText("...");
     const { error } = await supabase.auth.signInWithOtp({
       email,
@@ -117,6 +119,24 @@ export default function SignInPage() {
     }
   }, []); // Empty dependency array to ensure it runs only once
 
+  useEffect(() => {
+    const fetchAndSetEmail = async () => {
+      if (!email) {
+        try {
+          const storedEmail = await getPersistentValue(
+            PersistentKeys.UserEmail
+          );
+          if (storedEmail) {
+            setEmail(storedEmail);
+          }
+        } catch (error) {
+          console.error("Failed to retrieve persistent email:", error);
+        }
+      }
+    };
+    fetchAndSetEmail();
+  }, []);
+
   return (
     <div className="flex justify-center items-center flex-col h-screen bg-gray-50 p-6">
       <div className="bg-white shadow-md rounded-lg p-8 max-w-md w-full">
@@ -135,18 +155,23 @@ export default function SignInPage() {
             className="border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-black"
             placeholder="Email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setPersistentValue(PersistentKeys.UserEmail, e.target.value);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 handleOtpLogin();
               }
             }}
           />
+
           <Button
             className="bg-black text-white font-semibold py-2 rounded-md transition duration-300"
             onClick={handleOtpLogin}
           >
             <Mail />
+
             {statusText}
           </Button>
         </div>
