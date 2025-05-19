@@ -12,6 +12,8 @@ import "./app.css";
 import { AppSidebar } from "./components/features/app/app-sidebar";
 import Providers from "./components/features/providers";
 import { Command } from "@tauri-apps/plugin-shell";
+import { useEffect } from "react";
+import { supabase } from "./lib/auth/supabaseClient";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -47,6 +49,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({}: Route.ComponentProps) {
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      supabase.auth.refreshSession();
+    }, 10 * 60 * 500);
+
+    return () => clearInterval(intervalId);
+  });
+
   return (
     <div className="flex w-screen">
       <AppSidebar />
