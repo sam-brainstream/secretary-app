@@ -1,6 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { invoke } from "@tauri-apps/api/core";
-import { BaseDirectory, mkdir } from "@tauri-apps/plugin-fs";
 import { Command } from "@tauri-apps/plugin-shell";
 import { Loader2 } from "lucide-react";
 import logo from "public/logo.webp";
@@ -8,14 +6,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Button } from "~/components/ui/button";
 import { getEnvironment } from "~/lib/dev";
-import {
-  convertCafToOgg,
-  getSampleRate,
-  mixAudioFiles,
-  processRecordingUrls,
-  resampleAudioFile,
-} from "~/lib/ffmpeg";
-import { getRecordingUrls, unTapAll } from "~/lib/ipc";
+
+import { getUserActionItems } from "~/services/backend/action-item-service";
 import { getAllSmartActions } from "~/services/backend/smart-action-service";
 import {
   getAllUserNotes,
@@ -31,6 +23,8 @@ export function Welcome() {
 
   const { isSignedIn, user, userId, accessToken } = useAuth();
   const [loading, setLoading] = useState(false);
+
+  const binaries = ["ffmpeg", "ffprobe", "wiretap"];
 
   const preloadData = async () => {
     setLoading(true);
@@ -63,11 +57,31 @@ export function Welcome() {
       });
     };
 
+    const prefetchActionItems = async () => {
+      await queryClient.prefetchQuery({
+        queryKey: ["actionItems", userId, accessToken],
+        queryFn: () => getUserActionItems(userId || "", accessToken),
+        staleTime: 1000 * 60 * 5,
+      });
+    };
+
+    await prefetchActionItems();
     await prefetchUserPromptIds();
     await prefetchAllSmartActions();
     await prefetchNotes();
     setLoading(false);
   };
+
+  function spawnSidecar(binaryName: string) {
+    Command.sidecar(`bin/${binaryName}`)
+      .spawn()
+      .then(() => {
+        console.log(`${binaryName} spawned.`);
+      })
+      .catch((error) => {
+        console.error(`Failed to start ${binaryName}:`, error);
+      });
+  }
 
   useEffect(() => {
     if (isSignedIn) {
@@ -75,54 +89,11 @@ export function Welcome() {
     }
   }, []);
 
-  // useEffect(() => {
-  //   if (userId && accessToken) {
-  //     getAllUserNotes(userId, accessToken, undefined).then((result) => {
-  //       console.log("Fetched notes:", result);
-  //       queryClient.setQueryData(["notes"], result);
-  //     });
-  //   }
-  //   console.log("👾 Query Data:", queryClient.getQueryData(["notes"]));
-  // }, [userId, accessToken, queryClient]);
-
-  function spawnAudioTapManager() {
-    Command.sidecar("bin/audiotapmanager")
-      .spawn()
-      .then(() => {
-        console.log("audiotapmanager spawned.");
-      })
-      .catch((error) => {
-        console.error("Failed to start audiotapmanager:", error);
-      });
-  }
-
-  function spawnFfmpeg() {
-    Command.sidecar("bin/ffmpeg")
-      .spawn()
-      .then(() => {
-        console.log("ffmpeg spawned.");
-      })
-      .catch((error) => {
-        console.error("Failed to start ffmpeg:", error);
-      });
-  }
-
-  function spawnWiretap() {
-    Command.sidecar("bin/wiretap")
-      .spawn()
-      .then(() => {
-        console.log("wiretap spawned.");
-      })
-      .catch((error) => {
-        console.error("Failed to start wiretap:", error);
-      });
-  }
-
   useEffect(() => {
     if (getEnvironment() === "prod") {
-      spawnAudioTapManager();
-      spawnFfmpeg();
-      spawnWiretap();
+      for (const binary of binaries) {
+        spawnSidecar(binary);
+      }
     }
   }, []);
   // Call runAudioTapManagerOnce instead of runAudioTapManager
@@ -147,7 +118,7 @@ export function Welcome() {
               </span>
             </div>
             <div className="w-full text-center text-sm text-gray-300">
-              pre-release 1.1.1
+              alpha v0.1.3
             </div>
           </div>
         </header>
@@ -173,7 +144,7 @@ export function Welcome() {
             </ul>
           </nav>
         </div>
-        <div className="flex flex-row gap-4">
+        {/* <div className="flex flex-row gap-4">
           <Button
             onClick={async () => {
               let output = await resampleAudioFile(
@@ -225,7 +196,7 @@ export function Welcome() {
           >
             🗂️ Make Dir
           </Button>
-        </div>
+        </div> */}
       </div>
     </main>
   );
