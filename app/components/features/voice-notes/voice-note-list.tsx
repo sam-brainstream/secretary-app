@@ -73,7 +73,7 @@ export function VoiceNoteList() {
   let totalExceedsLimit =
     (data?.pages[0].totalCount || 0) > (data?.pages[0].notes.length || 0);
 
-  if (!data?.pages) {
+  if (!data?.pages || isLoading) {
     return <VoiceNoteListSkeleton count={3} />;
   }
 
