@@ -30,7 +30,7 @@ export function VoiceNoteContextMenu({
   children,
   note,
 }: VoiceNoteContextMenuProps) {
-  const { accessToken } = useAuth();
+  const { userId, accessToken } = useAuth();
   const { setVoiceNote } = useVoiceNoteStore();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -41,6 +41,7 @@ export function VoiceNoteContextMenu({
 
   const handleConfirmDelete = () => {
     deleteNote(note.id, accessToken || "");
+    queryClient.invalidateQueries({ queryKey: ["notes", userId, accessToken] });
     setIsDialogOpen(false);
   };
 
