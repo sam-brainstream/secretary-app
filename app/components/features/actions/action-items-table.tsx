@@ -68,14 +68,22 @@ export default function ActionItemsTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {(items || []).map((item) => (
-            <ActionItemRow
-              key={item.id}
-              actionItem={item}
-              compact={compact || false}
-              setRowContent={setRowContent}
-            />
-          ))}
+          {items.length > 0 ? (
+            items.map((item) => (
+              <ActionItemRow
+                key={item.id}
+                actionItem={item}
+                compact={compact || false}
+                setRowContent={setRowContent}
+              />
+            ))
+          ) : (
+            <TableRow>
+              <TableHead colSpan={headers.length + 1} className="text-center">
+                No action items.
+              </TableHead>
+            </TableRow>
+          )}
         </TableBody>
         <TableFooter></TableFooter>
       </Table>
