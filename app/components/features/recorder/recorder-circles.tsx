@@ -21,7 +21,7 @@ export default function RecorderCircles({
         >
           <div
             className={cn(
-              isRecording && "text-destructive dark:text-red-500",
+              isRecording && "text-primary dark:text-red-500",
               "transition transition-100"
             )}
           >

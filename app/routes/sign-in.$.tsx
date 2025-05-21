@@ -164,7 +164,7 @@ export default function SignInPage() {
           />
 
           <Button
-            className="bg-black text-white font-semibold py-2 rounded-md transition duration-300"
+            className="font-semibold py-2 rounded-md transition duration-300"
             onClick={handleOtpLogin}
           >
             <Mail />

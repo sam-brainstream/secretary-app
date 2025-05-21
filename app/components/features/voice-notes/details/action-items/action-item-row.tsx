@@ -245,7 +245,7 @@ export default function ActionItemRow({
       {/* Checkbox cell */}
       <td
         aria-label="checkbox"
-        className={cn("px-2 align-top", !compact && "pt-2")}
+        className={cn("w-[1%] px-2 align-top", !compact && "pt-2")}
       >
         <div className="flex items-center gap-2">
           <Checkbox

@@ -13,6 +13,7 @@ import { getAllSmartActions } from "~/services/backend/smart-action-service";
 import {
   getAllUserNotes,
   getUserPromptIds,
+  getUserUsage,
 } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 
@@ -84,10 +85,18 @@ export function Welcome() {
       });
     };
 
+    const prefetchUserUsage = async () => {
+      await queryClient.prefetchQuery({
+        queryKey: ["userUsage", userId, accessToken],
+        queryFn: () => getUserUsage(userId || "", accessToken || ""),
+      });
+    };
+
     await prefetchActionItems();
     await prefetchUserPromptIds();
     await prefetchAllSmartActions();
     await prefetchNotes();
+    await prefetchUserUsage();
     setLoading(false);
   };
 

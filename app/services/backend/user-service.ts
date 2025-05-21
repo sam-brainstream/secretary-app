@@ -167,3 +167,31 @@ export const getAllUserNotes = async (
     return { notes: [] as Array<z.infer<typeof VoiceNote>>, totalCount: -1 };
   }
 };
+
+/**
+ * Fetches the current usage of a user.
+ *
+ * @param {string} userId - The unique identifier of the user.
+ * @param {string | null} token - The access token for authentication.
+ * @returns {Promise<number>} - A promise that resolves to the user's current usage.
+ */
+export const getUserUsage = async (
+  userId: string,
+  token: string | null
+): Promise<number> => {
+  try {
+    const response = await fetch(`${getBackendURL()}/user/${userId}/usage`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch user usage: ${response.statusText}`);
+    }
+    const { usage } = await response.json();
+    return usage;
+  } catch (error) {
+    console.error(`Error fetching user usage:`, error);
+    throw error;
+  }
+};

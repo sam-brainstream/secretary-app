@@ -42,4 +42,5 @@ export const User = z.object({
   prompts: z.array(z.string()).default([]),
   referral_code: ReferralCode.optional(),
   subscription_details: SubscriptionDetails.optional(), // TODO: restore it to SubscriptionDetails
+  usage: z.number().default(0.0),
 });

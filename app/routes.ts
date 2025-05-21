@@ -13,6 +13,7 @@ export default [
     route("actions", "./routes/actions.tsx"),
     route("sign-in", "./routes/sign-in.$.tsx"),
     route("prompts", "./routes/prompts.tsx"),
+    route("upgrade", "./routes/upgrade.tsx"),
   ]),
   // route("actions", "./routes/actions.tsx"),
 ] satisfies RouteConfig;
