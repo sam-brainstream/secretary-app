@@ -23,7 +23,7 @@ import SmartActionResultContent from "./smart-action-result-content";
 import SmartActionRowToolbelt from "./smart-action-row-toolbelt";
 import SmartActionSkeletonRow from "./smart-action-skeleton-row";
 
-interface TestRowProps {
+interface SmartActionRowProps {
   actionId: string;
   content?: string;
   actionResultId?: string;
@@ -50,7 +50,7 @@ export default function SmartActionRow({
   actionResultId,
   value,
   handleToggleRow,
-}: TestRowProps) {
+}: SmartActionRowProps) {
   const { userId, accessToken } = useAuth();
   const { voiceNote, deleteActionResult: localDeleteActionResult } =
     useVoiceNoteStore();
@@ -92,7 +92,6 @@ export default function SmartActionRow({
         });
 
         // Directly inject the dummy action result into the first page of notes
-        console.log("Before injection:");
         const dummyActionResult = SmartActionResult.parse({
           action_id: actionId,
           action_name: action?.name,

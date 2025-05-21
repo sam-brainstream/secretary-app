@@ -59,7 +59,6 @@ export default function PromptSelector() {
     });
 
     const promptNames = filteredActions.map((action) => action.name);
-    console.log("Final selectedPrompts:", promptNames);
 
     setSelectedPrompts(promptNames);
   }, [allActionsData, userPromptIdsData]);

@@ -1,9 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Command } from "@tauri-apps/plugin-shell";
-import { Loader2 } from "lucide-react";
+import { Calendar, Check, Loader2, User2 } from "lucide-react";
 import logo from "public/logo.webp";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import DashboardCard from "~/components/features/dashboard/dashboard-card";
 import { Button } from "~/components/ui/button";
 import { getEnvironment } from "~/lib/dev";
 
@@ -23,6 +24,24 @@ export function Welcome() {
 
   const { isSignedIn, user, userId, accessToken } = useAuth();
   const [loading, setLoading] = useState(false);
+
+  const cardItems = [
+    {
+      title: "12",
+      description: "items due this week",
+      icon: <Calendar />,
+    },
+    {
+      title: "5",
+      description: "items due today",
+      icon: <Check />,
+    },
+    {
+      title: "10",
+      description: "meetings today",
+      icon: <User2 />,
+    },
+  ];
 
   const binaries = ["ffmpeg", "ffprobe", "wiretap"];
 
@@ -96,12 +115,11 @@ export function Welcome() {
       }
     }
   }, []);
-  // Call runAudioTapManagerOnce instead of runAudioTapManager
 
   if (loading) {
     return (
       <main className="flex flex-col items-center justify-center h-screen">
-        <Loader2 className="animate-spin size-16" />
+        <Loader2 className="animate-spin size-14" />
       </main>
     );
   }
@@ -122,81 +140,29 @@ export function Welcome() {
             </div>
           </div>
         </header>
-        <div className="max-w-[300px] w-full space-y-6 px-4">
-          <nav className="space-y-4">
-            <p className="leading-6 text-gray-700 dark:text-gray-200 text-center">
-              {user?.email && `What's up, ${user?.email}?`}
-            </p>
-            <ul>
-              <li>
-                {!isSignedIn && (
-                  <div className="flex justify-center items-center align-center content-center">
-                    <Button
-                      size={"lg"}
-                      className=""
-                      onClick={() => navigate("/sign-in")}
-                    >
-                      Login
-                    </Button>
-                  </div>
-                )}
-              </li>
-            </ul>
-          </nav>
+        <div>
+          {!isSignedIn && (
+            <div className="flex justify-center items-center align-center content-center">
+              <Button
+                size={"lg"}
+                className=""
+                onClick={() => navigate("/sign-in")}
+              >
+                Login
+              </Button>
+            </div>
+          )}
         </div>
-        {/* <div className="flex flex-row gap-4">
-          <Button
-            onClick={async () => {
-              let output = await resampleAudioFile(
-                "/Users/sam.kirby/Downloads/sped_up.caf",
-                "/Users/sam.kirby/Downloads/sped_up_output.wav",
-                16000
-              );
-              console.log(output);
-            }}
-          >
-            🏎️ Resample Audio
-          </Button>
-          <Button
-            onClick={async () => {
-              let output = await getSampleRate(
-                "/Users/sam.kirby/Documents/audio_1.caf"
-              );
-              console.log(output);
-            }}
-          >
-            📈 Get Sample Rate
-          </Button>
-          <Button
-            onClick={async () => {
-              let output = await convertCafToOgg(
-                "/Users/sam.kirby/Documents/audio_1.caf",
-                "/Users/sam.kirby/Documents/audio_1.ogg"
-              );
-              console.log(output.stderr);
-            }}
-          >
-            🔄 Convert to .ogg
-          </Button>
-          <Button
-            onClick={async () => {
-              let output = await getRecordingUrls();
-              let something = await processRecordingUrls(output);
-              console.log(something);
-            }}
-          >
-            ✅ Process
-          </Button>
-          <Button
-            onClick={async () =>
-              await mkdir("com.secretary.dev", {
-                baseDir: BaseDirectory.Temp,
-              })
-            }
-          >
-            🗂️ Make Dir
-          </Button>
-        </div> */}
+        <div className="flex flex-row gap-4">
+          {cardItems.map((item, index) => (
+            <DashboardCard
+              key={index}
+              title={item.title}
+              description={item.description}
+              icon={item.icon}
+            />
+          ))}
+        </div>
       </div>
     </main>
   );

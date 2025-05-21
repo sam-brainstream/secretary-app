@@ -47,7 +47,6 @@ export default function SmartActionItem({
       setIsGenerating(true);
       mutation.mutate(action, {
         onSuccess: () => {
-          const dummySmartAction: SmartAction = {};
           setIsGenerating(false);
           setHasGenerated(true);
           console.log(`Action ${action.name} generated successfully.`);
@@ -75,7 +74,11 @@ export default function SmartActionItem({
         </div>
       </AccordionTrigger>
       <AccordionContent>
-        <ActionResultContent action={action} content={content || ""} />
+        <ActionResultContent
+          setRowContent={setRowContent}
+          action={action}
+          content={content || ""}
+        />
         <ActionResultToolbelt
           actionId={action.id}
           content={rowContent}

@@ -9,10 +9,9 @@ import { useQueries } from "@tanstack/react-query";
 import { getAllSmartActions } from "~/services/backend/smart-action-service";
 import { getUserPromptIds } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
+import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import NoPromptsSelected from "./no-prompts-selected";
 import SmartActionRow from "./smart-action-row";
-import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
-import { Collapsible } from "~/components/ui/collapsible";
 
 type ActionAccordionListProps = {
   actionResults: z.infer<typeof SmartActionResult>[];
@@ -101,18 +100,16 @@ export default function ActionAccordionList({
   return (
     <div className="overflow-y-scroll pb-96">
       <Accordion type="multiple" className="w-full" value={openRows}>
-        {voiceNote?.action_results.map(
-          (result: z.infer<typeof SmartActionResult>) => (
-            <SmartActionRow
-              key={result.id}
-              actionId={result.action_id}
-              actionResultId={result.id}
-              content={result.content}
-              value={result.id}
-              handleToggleRow={handleToggleRow}
-            />
-          )
-        )}
+        {pastActionResults.map((result: z.infer<typeof SmartActionResult>) => (
+          <SmartActionRow
+            key={result.id}
+            actionId={result.action_id}
+            actionResultId={result.id}
+            content={result.content}
+            value={result.id}
+            handleToggleRow={handleToggleRow}
+          />
+        ))}
         {unusedActions.map((action: z.infer<typeof SmartAction>) => (
           <SmartActionRow
             key={`${noteId}-${action.id}`}

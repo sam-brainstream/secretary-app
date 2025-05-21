@@ -13,6 +13,8 @@ import {
   SmartActionCategory,
   type SmartAction,
 } from "~/types/smart-action-types";
+import rehypeRaw from "rehype-raw";
+import StreamingMarkdown from "./streaming-markdown";
 
 interface SmartActionResultContentProps {
   content?: string; // The markdown content to be rendered.
@@ -84,7 +86,7 @@ export default function SmartActionResultContent({
       {/* Render markdown content with ReactMarkdown and apply remarkGfm plugin */}
       {!isActionItems || noteActionItems.length <= 0 ? (
         <>
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+          <StreamingMarkdown content={content || ""} />
         </>
       ) : (
         <>

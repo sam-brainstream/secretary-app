@@ -32,9 +32,7 @@ export async function resampleAudioFile(
     `${targetSampleRate}`,
     destinationFilePath,
   ]);
-  console.log("resample command:", ffmpegCommand);
   const output = await ffmpegCommand.execute();
-  console.log(output.stderr);
   return output;
 }
 
@@ -61,7 +59,6 @@ export async function mixAudioFiles(
     "amix=inputs=2:duration=longest:dropout_transition=3",
     outputFilePath,
   ]);
-  console.log(ffmpegCommand);
   const output = await ffmpegCommand.execute();
   return output;
 }
@@ -174,14 +171,9 @@ export async function processRecordingUrls(
   const finalOggFilePath = `${dirPath}/Recording-${Date.now()}.ogg`;
   let resampledSystemFilePath = `${dirPath}/resampled_output.wav`;
 
-  console.log(finalOggFilePath);
-
   // Step 0: Remix the audio if the sample rates are mismatched.
   const systemSampleRate = await getSampleRate(recordingUrls.systemUrl);
   const micSampleRate = await getSampleRate(recordingUrls.micUrl);
-
-  console.log(`System Sample Rate: ${systemSampleRate}`);
-  console.log(`Mic Sample Rate: ${micSampleRate}`);
 
   let didResample = false;
   if (micSampleRate != 48000) {
@@ -192,7 +184,6 @@ export async function processRecordingUrls(
       micSampleRate
     );
     didResample = true;
-    console.log("Resampled URL:", `${dirPath}/resampled_output.wav`);
   }
 
   // Step 1: Mix the audio files

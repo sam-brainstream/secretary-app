@@ -36,7 +36,6 @@ async function invokeCommand(command: string): Promise<string> {
 
 export async function getCombinedURL(): Promise<string> {
   const url = await invokeCommand("get_combined_url");
-  console.log("Combined URL:", url);
   return url;
 }
 

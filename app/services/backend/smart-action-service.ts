@@ -96,7 +96,9 @@ export const executeAction = (
               const response = StreamingResponse.parse(parsedValue);
 
               if (response.type === "chunk") {
-                setActionContent((prev) => prev + response.data);
+                setActionContent(
+                  (prev) => prev + `<span>` + response.data + "</span>"
+                );
                 finalContent += response.data;
               } else {
                 setResultId(response.data);

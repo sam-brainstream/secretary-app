@@ -39,8 +39,8 @@ export function VoiceNoteContextMenu({
     setIsDialogOpen(true);
   };
 
-  const handleConfirmDelete = () => {
-    deleteNote(note.id, accessToken || "");
+  const handleConfirmDelete = async () => {
+    await deleteNote(note.id, accessToken || "");
     queryClient.invalidateQueries({ queryKey: ["notes", userId, accessToken] });
     setIsDialogOpen(false);
   };
@@ -49,9 +49,9 @@ export function VoiceNoteContextMenu({
     setIsDialogOpen(false);
   };
 
-  const handleDelete = () => {
-    deleteNote(note.id, accessToken || "");
-    queryClient.invalidateQueries({ queryKey: ["notes"] });
+  const handleDelete = async () => {
+    await deleteNote(note.id, accessToken || "");
+    queryClient.invalidateQueries({ queryKey: ["notes", userId, accessToken] });
   };
 
   const menuItems = [
@@ -59,7 +59,7 @@ export function VoiceNoteContextMenu({
       icon: Trash2,
       label: "Delete",
       className: "text-red-600 rounded-md",
-      onClick: () => handleDelete(),
+      onClick: handleDelete,
     },
   ];
 

@@ -243,7 +243,10 @@ export default function ActionItemRow({
       className="border hover:bg-neutral-50 w-full table-row"
     >
       {/* Checkbox cell */}
-      <td aria-label="checkbox" className="w-[1%] px-2 align-top">
+      <td
+        aria-label="checkbox"
+        className={cn("px-2 align-top", !compact && "pt-2")}
+      >
         <div className="flex items-center gap-2">
           <Checkbox
             checked={isCompleted}

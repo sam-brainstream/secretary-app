@@ -74,7 +74,6 @@ export default function SignInPage() {
               console.error("Error exchanging code for session:", error);
               setStatusText("Failed to sign in.");
             } else {
-              console.log("Access token:", data.session.access_token);
               const userExists = await checkUserExists(
                 data.session.access_token
               );
@@ -87,7 +86,6 @@ export default function SignInPage() {
                   data.session.access_token
                 );
               }
-              console.log("Successfully signed in with OAuth:", data);
               setStatusText("Signing in...");
               stopOAuthServer();
               navigate("/");
@@ -108,7 +106,6 @@ export default function SignInPage() {
 
   async function stopOAuthServer() {
     await cancel(port);
-    console.log(`OAuth server stopped on port ${port}`);
     setIsServerOn(false); // Reset server status
   }
 
