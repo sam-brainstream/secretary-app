@@ -1,3 +1,4 @@
+import { Edit } from "lucide-react";
 import React, { useState, useRef, useEffect, type ReactElement } from "react";
 import { cn } from "~/lib/utils";
 
@@ -81,14 +82,26 @@ export default function EditableTitle({ onSave, children }: EditableProps) {
       onKeyDown={handleKeyDown}
       className={cn(
         childElement.props.className,
-        "w-full relative focus:outline-none bg-transparent resize-none overflow-none mb-[2px]"
+        "relative focus:outline-none bg-transparent resize-none overflow-none mb-[2px]"
       )}
       placeholder={currentText.trim().length === 0 ? "Untitled" : undefined}
     />
   ) : (
-    React.cloneElement(children, {
-      onClick: () => setIsEditing(true),
-      children: currentText,
-    })
+    <div className="flex items-center">
+      {React.cloneElement(children, {
+        onClick: () => setIsEditing(true),
+        children: currentText,
+      })}
+      <Edit
+        className="size-3.5 ml-1 cursor-pointer mb-5.5 text-neutral-500 hover:text-neutral-300 active:text-neutral-600 transition-colors duration-100"
+        onClick={() => {
+          if (isEditing && inputRef.current) {
+            inputRef.current.blur();
+          } else {
+            setIsEditing(true);
+          }
+        }}
+      />
+    </div>
   );
 }

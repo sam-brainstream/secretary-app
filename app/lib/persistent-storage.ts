@@ -3,6 +3,7 @@ import { load } from "@tauri-apps/plugin-store";
 export enum PersistentKeys {
   UserEmail = "userEmail",
   ThemePreference = "themePreference",
+  SubscriptionPlan = "ESSENTIAL",
   // Add more keys as needed
 }
 

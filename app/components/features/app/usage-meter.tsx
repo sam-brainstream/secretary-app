@@ -4,7 +4,6 @@ import { Progress } from "~/components/ui/progress";
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { getUserUsage } from "~/services/backend/user-service";
@@ -12,14 +11,13 @@ import { useAuth } from "~/stores/use-auth";
 
 export default function UsageMeter() {
   const { userId, accessToken } = useAuth();
-  const remainingMinutes = 90;
   const navigate = useNavigate();
 
   const handleNavigate = () => {
     navigate("/upgrade");
   };
 
-  const { data, refetch, isLoading } = useQuery({
+  const { data } = useQuery({
     queryKey: ["userUsage", userId, accessToken],
     queryFn: () => getUserUsage(userId || "", accessToken || ""),
     enabled: !!accessToken,

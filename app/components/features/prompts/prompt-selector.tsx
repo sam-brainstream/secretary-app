@@ -1,5 +1,6 @@
 // prompt-selector.tsx
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardFooter } from "~/components/ui/card";
@@ -8,10 +9,8 @@ import { getAllSmartActions } from "~/services/backend/smart-action-service";
 import { getUserPromptIds } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 import { CategoryList } from "./category-list";
-import { PromptList } from "./prompt-list";
-import { Trash, X } from "lucide-react";
-import { cn } from "~/lib/utils";
 import ClearPromptsButton from "./clear-prompts-button";
+import { PromptList } from "./prompt-list";
 
 export default function PromptSelector() {
   const { userId, accessToken } = useAuth();

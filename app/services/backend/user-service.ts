@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { getBackendURL } from "~/lib/dev";
-import { User } from "~/types/user-types";
+import {
+  SubscriptionDetails,
+  User,
+  UserSubscriptionPlan,
+} from "~/types/user-types";
 import { VoiceNote } from "~/types/voice-note-types";
 
 export async function createUser(
@@ -192,6 +196,36 @@ export const getUserUsage = async (
     return usage;
   } catch (error) {
     console.error(`Error fetching user usage:`, error);
+    throw error;
+  }
+};
+
+/**
+ * Fetches the current subscription of a user.
+ *
+ * @param {string | null} token - The access token for authentication.
+ * @returns {Promise<z.infer<typeof UserSubscriptionPlan>>} - A promise that resolves to the user's current subscription.
+ */
+export const getUserSubscriptionPlan = async (
+  token: string | null
+): Promise<z.infer<typeof UserSubscriptionPlan>> => {
+  console.log("Trying to get subscription plan...");
+  try {
+    const response = await fetch(`${getBackendURL()}/user/subscription`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch user subscription: ${response.statusText}`
+      );
+    }
+    const subscription = await response.json();
+    console.log("Subscription: ", subscription);
+    return subscription.subscription_plan;
+  } catch (error) {
+    console.error(`Error fetching user subscription:`, error);
     throw error;
   }
 };

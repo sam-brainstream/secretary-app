@@ -7,12 +7,18 @@ import { useNavigate } from "react-router";
 import DashboardCard from "~/components/features/dashboard/dashboard-card";
 import { Button } from "~/components/ui/button";
 import { getEnvironment } from "~/lib/dev";
+import {
+  getPersistentValue,
+  PersistentKeys,
+  setPersistentValue,
+} from "~/lib/persistent-storage";
 
 import { getUserActionItems } from "~/services/backend/action-item-service";
 import { getAllSmartActions } from "~/services/backend/smart-action-service";
 import {
   getAllUserNotes,
   getUserPromptIds,
+  getUserSubscriptionPlan,
   getUserUsage,
 } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
@@ -92,11 +98,26 @@ export function Welcome() {
       });
     };
 
+    const prefetchUserSubscription = async () => {
+      await queryClient.prefetchQuery({
+        queryKey: ["userSubscription", userId, accessToken],
+        queryFn: () => getUserSubscriptionPlan(accessToken || ""),
+      });
+      const subscriptionPlan = await getUserSubscriptionPlan(accessToken || "");
+      const curPlan = await getPersistentValue(PersistentKeys.SubscriptionPlan);
+      if (curPlan !== subscriptionPlan) {
+        console.log("Subscription plan has changed, updating...");
+      }
+      setPersistentValue(PersistentKeys.SubscriptionPlan, subscriptionPlan);
+    };
+
     await prefetchActionItems();
     await prefetchUserPromptIds();
     await prefetchAllSmartActions();
     await prefetchNotes();
     await prefetchUserUsage();
+    await prefetchUserSubscription();
+
     setLoading(false);
   };
 
@@ -139,12 +160,16 @@ export function Welcome() {
         <header className="flex flex-col items-center gap-9">
           <div className="w-[500px] max-w-[100vw] p-4">
             <div className="w-full flex flex-row items-center justify-center">
-              <img src={logo} alt="React Router" className="block w-36 mr-2" />
-              <span className="flex text-6xl font-bold items-center">
+              <img
+                src={logo}
+                alt="React Router"
+                className="block w-36 mr-2 select-none pointer-events-none"
+              />
+              <span className="flex text-6xl font-bold items-center select-none">
                 Secretary
               </span>
             </div>
-            <div className="w-full text-center text-sm text-gray-300">
+            <div className="w-full text-center text-sm text-gray-300 select-none">
               alpha v0.1.3
             </div>
           </div>

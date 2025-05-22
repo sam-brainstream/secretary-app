@@ -28,6 +28,10 @@ import {
   SidebarMenuItem,
 } from "../../ui/sidebar";
 import UsageMeter from "./usage-meter";
+import { Button } from "~/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { getUserSubscriptionPlan } from "~/services/backend/user-service";
+import PremiumMeter from "./premium-meter";
 
 // Menu items.
 const items = [
@@ -59,8 +63,13 @@ const items = [
 ];
 
 export function AppSidebar() {
-  const { isSignedIn, signOut } = useAuth();
+  const { accessToken, isSignedIn, signOut } = useAuth();
   const navigate = useNavigate();
+  const { data, refetch, isLoading } = useQuery({
+    queryKey: ["userSubscription", accessToken],
+    queryFn: () => getUserSubscriptionPlan(accessToken || ""),
+    enabled: !!accessToken,
+  });
 
   function handleSignOut() {
     signOut();
@@ -142,7 +151,8 @@ export function AppSidebar() {
               );
             })}
           </SidebarGroupContent>
-          <UsageMeter />
+
+          {data === "EXECUTIVE" ? <PremiumMeter /> : <UsageMeter />}
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>

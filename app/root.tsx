@@ -7,12 +7,12 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { useEffect } from "react";
 import type { Route } from "./+types/root";
 import "./app.css";
 import { AppSidebar } from "./components/features/app/app-sidebar";
 import Providers from "./components/features/providers";
-import { Command } from "@tauri-apps/plugin-shell";
-import { useEffect } from "react";
+import { Toaster } from "./components/ui/sonner";
 import { supabase } from "./lib/auth/supabaseClient";
 
 export const links: Route.LinksFunction = () => [
@@ -34,6 +34,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script src="https://app.lemonsqueezy.com/js/lemon.js" defer></script>
+        <script src="https://assets.lemonsqueezy.com/lemon.js" defer></script>
         <Meta />
         <Links />
       </head>
@@ -42,6 +44,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {children}
           <ScrollRestoration />
           <Scripts />
+          <Toaster />
         </Providers>
       </body>
     </html>

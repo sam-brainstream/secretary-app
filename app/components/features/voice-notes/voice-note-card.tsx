@@ -32,10 +32,9 @@ export function VoiceNoteCard({ note, className, ...props }: VoiceNoteProps) {
       onClick={() => setVoiceNote(note)} // Update the store with the selected note
     >
       <div className="m-4 flex-shrink-0">
-        {/* <Mic className="h-11 w-11 text-stone-600 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2" /> */}
         {getLucideIconElement(note.icon, {
           className:
-            "h-11 w-11 text-stone-300 rounded-sm p-2 border bg-stone-50 border-stone-50 border-2",
+            "h-11 w-11 text-neutral-300 rounded-sm p-2 border bg-neutral-50 border-neutral-50 border-2",
         })}
       </div>
       <div className="flex flex-col pr-4 py-3 w-full">

@@ -1,23 +1,23 @@
 import { Trash2, Upload } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { useDialogStore } from "~/hooks/use-dialog";
+import { processRecordingUrls } from "~/lib/ffmpeg";
 import {
   getRecordingUrls,
   startRecording,
   stopRecording,
   tapAll,
-  unTapAll,
   uploadAudio,
 } from "~/lib/ipc";
-import { ConfirmationDialog } from "../app/confirmation-dialog";
-import RecorderCircles from "./recorder-circles";
-import { useNavigate } from "react-router";
-import { toast } from "sonner";
 import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
-import { useQueryClient } from "@tanstack/react-query";
-import { processRecordingUrls } from "~/lib/ffmpeg";
+import { ConfirmationDialog } from "../app/confirmation-dialog";
+import RecorderCircles from "./recorder-circles";
+import { useQuery } from "@tanstack/react-query";
+import { getUserUsage } from "~/services/backend/user-service";
 
 type RecorderProps = {
   mode: "default" | "scribe";
@@ -54,11 +54,25 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     setIsNoteUploading: setIsNoteLoading,
   } = useVoiceNoteStore();
 
+  // Get user usage from react-query
+  const { data: usage, refetch: refetchUsage } = useQuery({
+    queryKey: ["userUsage", userId],
+    queryFn: () => getUserUsage(userId || "", accessToken || ""),
+    enabled: !!userId && !!accessToken,
+    refetchOnWindowFocus: false,
+  });
+
   /**
    * Handles the click event for starting or stopping the recording.
    * Toggles the recording state and updates the UI accordingly.
    */
   const handleClick = () => {
+    if (usage && usage / 60 >= 300) {
+      toast(
+        "📢 You have reached your monthly limit. Please upgrade to continue."
+      );
+      return;
+    }
     setIsRecording(!isRecording);
     setHasRecorded(true);
     isRecording
@@ -119,10 +133,12 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
       // Log any errors that occur during the upload process
       console.error("Error during upload:", error);
     }
+    // Refetch usage
+    await refetchUsage();
     // Display a success message to the user
     toast("Recording submitted.");
     // Redirect the user to the notes page
-    // navigate("/notes");
+    navigate("/notes");
   };
 
   /**

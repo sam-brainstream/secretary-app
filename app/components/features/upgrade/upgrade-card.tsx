@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { MagicCard } from "~/components/ui/magic-card";
+import UpgradeButton from "./upgrade-button";
 
 export default function UpgradeCard() {
   const [isHovered, setIsHovered] = useState(false);
@@ -92,9 +93,7 @@ export default function UpgradeCard() {
             isHovered ? "scale-105" : ""
           }`}
         >
-          <Button className="w-full py-3 text-white font-medium text-lg">
-            Upgrade Now
-          </Button>
+          <UpgradeButton />
         </div>
         <p className="text-center text-xs text-gray-500 mt-3">
           Cancel anytime. No commitment required.

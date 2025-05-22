@@ -166,7 +166,7 @@ export default function SmartActionRow({
             <Loader className="mr-1 h-4.5 text-neutral-300 animate-spin" />
           ) : rowContent.length > 0 ? (
             getLucideIconElement(action?.icon || "", {
-              className: cn("mr-1 h-4.5 text-neutral-300"),
+              className: cn("mr-1 h-4.5 text-orange-300"),
             })
           ) : (
             <Plus className="mr-1 h-4.5 text-neutral-300" />

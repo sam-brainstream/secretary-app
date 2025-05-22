@@ -41,6 +41,6 @@ export const User = z.object({
   plan: z.enum(["ESSENTIAL", "EXECUTIVE"]),
   prompts: z.array(z.string()).default([]),
   referral_code: ReferralCode.optional(),
-  subscription_details: SubscriptionDetails.optional(), // TODO: restore it to SubscriptionDetails
+  subscription_details: SubscriptionDetails.optional(),
   usage: z.number().default(0.0),
 });
