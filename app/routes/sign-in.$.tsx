@@ -11,6 +11,7 @@ import {
   getPersistentValue,
   PersistentKeys,
   setPersistentValue,
+  initializeDefaultSettings,
 } from "~/lib/persistent-storage";
 import { checkUserExists, createUser } from "~/services/backend/user-service";
 
@@ -85,7 +86,15 @@ export default function SignInPage() {
                   data.user.email || "",
                   data.session.access_token
                 );
+                
+                // Initialize default settings for new users
+                await initializeDefaultSettings();
+              } else {
+                // Check if settings need to be initialized for existing users
+                // This ensures settings are initialized even for existing users
+                await initializeDefaultSettings();
               }
+              
               setStatusText("Signing in...");
               stopOAuthServer();
               navigate("/");
