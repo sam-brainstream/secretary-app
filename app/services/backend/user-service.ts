@@ -173,6 +173,61 @@ export const getAllUserNotes = async (
 };
 
 /**
+ * Fetches a single voice note by its ID.
+ *
+ * @param {string} noteId - The ID of the voice note to fetch.
+ * @param {string | undefined} accessToken - The access token for authentication.
+ * @returns {Promise<z.infer<typeof VoiceNote> | null>} - A promise that resolves to the voice note or null if not found.
+ */
+export const getVoiceNoteById = async (
+  noteId: string,
+  accessToken: string | undefined
+): Promise<z.infer<typeof VoiceNote> | null> => {
+  try {
+    console.log(`Fetching note with ID: ${noteId}`);
+    const url = `${getBackendURL()}/note/by_id/${noteId}`;
+    console.log(`API URL: ${url}`);
+    
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch note: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log('API response:', data);
+    
+    if (data.error) {
+      console.error("API error:", data.message);
+      return null;
+    }
+    
+    // Make sure the data has the expected structure
+    // The VoiceNote type expects certain fields
+    const processedData = {
+      id: data.id || noteId,
+      title: data.title || '',
+      transcript: data.transcript || '',
+      audio_url: data.audio_url || '',
+      created_at: data.created_at || new Date().toISOString(),
+      duration_seconds: data.duration_seconds || 0,
+      action_results: data.action_results || [],
+      ...data // Include any other fields from the original data
+    };
+    
+    console.log('Processed note data:', processedData);
+    return processedData;
+  } catch (error) {
+    console.error(`Failed to fetch note with ID ${noteId}:`, error);
+    return null;
+  }
+};
+
+/**
  * Fetches the current usage of a user.
  *
  * @param {string} userId - The unique identifier of the user.
