@@ -133,7 +133,6 @@ export default function AccountTab({}: props) {
             !lastName?.trim()
           }
           saveMethod={async () => {
-            console.log("accessToken:", accessToken);
             mutation.mutate();
           }}
         />
