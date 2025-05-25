@@ -15,5 +15,7 @@ export default [
     route("prompts", "./routes/prompts.tsx"),
     route("upgrade", "./routes/upgrade.tsx"),
     route("upgrade-splash", "./routes/upgrade-splash.tsx"),
+    route("example-settings", "./routes/example-settings.tsx"),
+    route("settings", "./routes/settings.tsx"),
   ]),
 ] satisfies RouteConfig;
