@@ -90,7 +90,9 @@ export function VoiceNoteList() {
       )}
       {Object.entries(groupedNotes).map(([date, notes]) => (
         <div key={date}>
-          <h2 className="text-lg font-medium">{date}</h2>
+          <h2 className="text-lg font-medium text-amber-800 font-bold">
+            {date}
+          </h2>
           {notes.map((note) => (
             <div key={note.id} className="w-full">
               <VoiceNoteContextMenu note={note} key={note.id}>

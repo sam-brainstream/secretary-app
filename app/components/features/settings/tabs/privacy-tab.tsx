@@ -1,10 +1,49 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Switch } from "~/components/ui/switch";
-import SaveButton from "../save-button";
+import {
+  getPersistentValue,
+  setPersistentValue,
+  SettingsKeys,
+} from "~/lib/persistent-storage";
+import { toast } from "sonner";
 
 export default function PrivacyTab() {
   const [wantsUsageData, setWantsUsageData] = useState(false);
-  const [wantsMeetingRecording, setWantsMeetingRecording] = useState(false);
+  const [wantsMeetingRecording, setWantsMeetingRecording] = useState(true); // Default to true
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Save setting when changed
+  const saveSetting = async (key: SettingsKeys, value: boolean) => {
+    try {
+      await setPersistentValue(key, value);
+    } catch (error) {
+      console.error(`Error saving ${key}:`, error);
+      toast.error("Error saving setting. Please try again.");
+    }
+  };
+
+  // Load saved settings from persistent storage
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const usageData = await getPersistentValue(
+          SettingsKeys.CollectUsageData
+        );
+        const meetingRecording = await getPersistentValue(
+          SettingsKeys.AutomaticMeetingRecording
+        );
+
+        if (usageData !== undefined) setWantsUsageData(usageData);
+        if (meetingRecording !== undefined) setWantsMeetingRecording(meetingRecording);
+      } catch (error) {
+        console.error("Error loading privacy settings:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadSettings();
+  }, []);
 
   return (
     <div className="space-y-4">
@@ -17,7 +56,11 @@ export default function PrivacyTab() {
         </div>
         <Switch
           checked={wantsUsageData}
-          onCheckedChange={(checked: boolean) => setWantsUsageData(checked)}
+          onCheckedChange={(checked: boolean) => {
+            setWantsUsageData(checked);
+            saveSetting(SettingsKeys.CollectUsageData, checked);
+          }}
+          disabled={isLoading}
         />
       </div>
       <div className="flex items-center justify-between py-2">
@@ -29,14 +72,14 @@ export default function PrivacyTab() {
         </div>
         <Switch
           checked={wantsMeetingRecording}
-          onCheckedChange={(checked: boolean) =>
-            setWantsMeetingRecording(checked)
-          }
+          onCheckedChange={(checked: boolean) => {
+            setWantsMeetingRecording(checked);
+            saveSetting(SettingsKeys.AutomaticMeetingRecording, checked);
+          }}
+          disabled={isLoading}
         />
       </div>
-      <div className="flex justify-end mt-4">
-        <SaveButton saveMethod={() => {}} />
-      </div>
+      {/* Settings are saved individually when toggled */}
     </div>
   );
 }
