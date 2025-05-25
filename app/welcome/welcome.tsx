@@ -5,6 +5,7 @@ import logo from "public/logo.webp";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import DashboardCard from "~/components/features/dashboard/dashboard-card";
+import DashboardStatistics from "~/components/features/dashboard/dashboard-statistics";
 import { Button } from "~/components/ui/button";
 import { getEnvironment } from "~/lib/dev";
 import {
@@ -155,22 +156,22 @@ export function Welcome() {
   }
 
   return (
-    <main className="flex items-center justify-center pt-16 pb-4">
-      <div className="flex-1 flex flex-col items-center gap-16 min-h-0">
+    <main className="flex items-center justify-center pt-8 pb-4">
+      <div className="flex-1 flex flex-col items-center min-h-0">
         <header className="flex flex-col items-center gap-9">
-          <div className="w-[500px] max-w-[100vw] p-4">
+          <div className="w-[200px] max-w-[100vw] p-4">
             <div className="w-full flex flex-row items-center justify-center">
               <img
                 src={logo}
                 alt="React Router"
-                className="block w-36 mr-2 select-none pointer-events-none"
+                className="block w-24 mr-2 select-none pointer-events-none"
               />
               <span className="flex text-6xl font-bold items-center select-none">
                 Secretary
               </span>
             </div>
             <div className="w-full text-center text-sm text-gray-300 select-none">
-              alpha v0.1.3
+              alpha v0.1.4
             </div>
           </div>
         </header>
@@ -187,16 +188,7 @@ export function Welcome() {
             </div>
           )}
         </div>
-        <div className="flex flex-row gap-4">
-          {cardItems.map((item, index) => (
-            <DashboardCard
-              key={index}
-              title={item.title}
-              description={item.description}
-              icon={item.icon}
-            />
-          ))}
-        </div>
+        <DashboardStatistics />
       </div>
     </main>
   );
