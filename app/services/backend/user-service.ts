@@ -201,6 +201,55 @@ export const getUserUsage = async (
 };
 
 /**
+ * Updates a user's data in the backend.
+ *
+ * This function sends a request to update specific fields for a user.
+ * It handles conversion of any nested objects before sending the data.
+ *
+ * @param {string} userId - The ID of the user to update
+ * @param {Partial<z.infer<typeof User>>} updateData - A partial User object with fields to update
+ * @param {string | null} token - The authorization token for the request
+ * @returns {Promise<{success: boolean, message?: string, error?: string}>} - A promise that resolves to an object indicating success or failure
+ *
+ * Example Usage:
+ * ```
+ * updateUser("user123", { first_name: "Sam" }, token)
+ * ```
+ */
+export async function updateUser(
+  updateData: Partial<z.infer<typeof User>>,
+  userId: string,
+  token: string | null
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const response = await fetch(`${getBackendURL()}/user`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(updateData),
+    });
+
+    console.log("response: ", response);
+
+    if (!response.ok) {
+      throw new Error(`Failed to update user: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    console.log(`User with ID ${userId} updated successfully`);
+    return { success: true, message: "User updated successfully" };
+  } catch (error) {
+    console.error(`Error updating user:`, error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to update user",
+    };
+  }
+}
+
+/**
  * Fetches the current subscription of a user.
  *
  * @param {string | null} token - The access token for authentication.
