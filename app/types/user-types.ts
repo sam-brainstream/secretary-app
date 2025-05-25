@@ -14,20 +14,15 @@ export const UserPaymentInformation = z.object({
 
 export const SubscriptionDetails = z.object({
   created_at: z.date(),
-  customer_id: z.number(),
-  ends_at: z.record(z.string(), z.any()),
+  user_id: z.string(),
+  end_date: z.date().nullable(),
   id: z.string().uuid(),
-  order_id: z.number(),
-  order_item_id: z.number(),
-  product_id: z.number(),
-  product_name: z.string(),
-  renews_at: z.string(),
-  status: z.string(),
-  status_formatted: z.string(),
-  store_id: z.number(),
-  updated_at: z.date(),
-  variant_id: z.number(),
-  variant_name: z.string(),
+  order_id: z.string().uuid(),
+  order_item_id: z.string().uuid(),
+  product_id: z.string().uuid(),
+  renewal_date: z.date().nullable(),
+  is_active: z.boolean(),
+  variant: z.literal("default"),
 });
 
 export const User = z.object({
