@@ -2,6 +2,8 @@
 /node_modules/
 src-tauri/bin/*
 src-tauri/bin/** */
+.archive/
+.vscode/
 
 # React Router
 /.react-router/
