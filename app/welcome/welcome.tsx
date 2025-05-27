@@ -3,8 +3,8 @@ import { Command } from "@tauri-apps/plugin-shell";
 import { Calendar, Check, Loader2, User2 } from "lucide-react";
 import logo from "public/logo.webp";
 import { useEffect, useState } from "react";
+import { useRef } from "react";
 import { useNavigate } from "react-router";
-import DashboardCard from "~/components/features/dashboard/dashboard-card";
 import DashboardStatistics from "~/components/features/dashboard/dashboard-statistics";
 import { Button } from "~/components/ui/button";
 import { getEnvironment } from "~/lib/dev";
@@ -139,11 +139,17 @@ export function Welcome() {
     }
   }, []);
 
+  // Use a static variable to track if sidecars have been spawned in this app session
+  const sidecarsSpawnedRef = useRef(false);
+
   useEffect(() => {
-    if (getEnvironment() === "prod") {
+    if (getEnvironment() === "prod" && !sidecarsSpawnedRef.current) {
+      console.log("Spawning sidecars for this app session...");
       for (const binary of binaries) {
         spawnSidecar(binary);
       }
+      // Mark sidecars as spawned for this session only
+      sidecarsSpawnedRef.current = true;
     }
   }, []);
 
@@ -171,7 +177,7 @@ export function Welcome() {
               </span>
             </div>
             <div className="w-full text-center text-sm text-gray-300 select-none">
-              alpha v0.1.4
+              alpha v0.1.4 "Kast Patch"
             </div>
           </div>
         </header>
