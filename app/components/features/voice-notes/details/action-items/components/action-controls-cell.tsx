@@ -14,6 +14,7 @@ interface ActionControlsCellProps {
   isCompleted: boolean;
   onCompletionChange: () => void;
   onDelete: () => Promise<void>;
+  compact?: boolean;
 }
 
 /**
@@ -23,9 +24,12 @@ export function ActionControlsCell({
   isCompleted,
   onCompletionChange,
   onDelete,
+  compact = false,
 }: ActionControlsCellProps) {
   return (
-    <TableCell className="w-[75px] p-2">
+    <TableCell className={cn(
+      compact ? "w-[60px] p-1" : "w-[75px] p-2"
+    )}>
       <div className="flex items-center gap-1">
         <TooltipProvider>
           <Tooltip>
@@ -34,7 +38,8 @@ export function ActionControlsCell({
                 checked={isCompleted}
                 onClick={onCompletionChange}
                 className={cn(
-                  "size-4 transition-all",
+                  compact ? "size-3.5" : "size-4", 
+                  "transition-all",
                   isCompleted ? "opacity-70" : "opacity-100"
                 )}
               />
@@ -52,9 +57,15 @@ export function ActionControlsCell({
                 variant="ghost"
                 onClick={async () => await onDelete()}
                 aria-label="delete"
-                className="p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                className={cn(
+                  "opacity-0 group-hover:opacity-100 transition-opacity",
+                  compact ? "p-0.5" : "p-1"
+                )}
               >
-                <Trash className="size-4 text-gray-500 hover:text-red-500 transition-colors" />
+                <Trash className={cn(
+                  compact ? "size-3.5" : "size-4", 
+                  "text-gray-500 hover:text-red-500 transition-colors"
+                )} />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right">Delete task</TooltipContent>

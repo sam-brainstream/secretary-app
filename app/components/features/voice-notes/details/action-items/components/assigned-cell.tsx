@@ -9,12 +9,13 @@ interface AssignedCellProps {
   assignedTo: string | null;
   isCompleted: boolean;
   onAssignedChange: (name: string) => void;
+  compact?: boolean;
 }
 
 /**
  * Component for the assigned person cell in an action item row
  */
-export function AssignedCell({ assignedTo, isCompleted, onAssignedChange }: AssignedCellProps) {
+export function AssignedCell({ assignedTo, isCompleted, onAssignedChange, compact = false }: AssignedCellProps) {
   const [isAssignedEditing, setIsAssignedEditing] = useState(false);
   const [editedAssigned, setEditedAssigned] = useState(assignedTo || "");
   const assignedRef = useRef<HTMLInputElement>(null);
@@ -63,7 +64,7 @@ export function AssignedCell({ assignedTo, isCompleted, onAssignedChange }: Assi
   };
 
   return (
-    <TableCell className="p-3">
+    <TableCell className={cn(compact ? "p-2" : "p-3")}>
       {isAssignedEditing ? (
         <div ref={assignedRef as React.RefObject<HTMLDivElement>}>
           <Input

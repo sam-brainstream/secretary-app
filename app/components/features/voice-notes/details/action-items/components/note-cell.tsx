@@ -1,6 +1,12 @@
 import { ExternalLink } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { TableCell } from "~/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 
 interface NoteCellProps {
   voiceNoteTitle: string;
@@ -9,24 +15,33 @@ interface NoteCellProps {
 }
 
 /**
- * Component for the note cell in an action item row
+ * Component for the note cell in an action item row - compact version
  */
-export function NoteCell({ voiceNoteTitle, isCompleted, onNoteClick }: NoteCellProps) {
+export function NoteCell({
+  voiceNoteTitle,
+  isCompleted,
+  onNoteClick,
+}: NoteCellProps) {
   return (
-    <TableCell className="p-3">
+    <TableCell
+      className="p-2 w-[80px] cursor-pointer"
+      onClick={() => !isCompleted && onNoteClick()}
+    >
       <div
         className={cn(
-          "flex items-center gap-1",
+          "flex items-center justify-center",
           !isCompleted &&
-            "cursor-pointer hover:text-blue-600 transition-colors group/note",
+            "cursor-pointer hover:text-blue-600  transition-colors",
           isCompleted && "text-gray-500"
         )}
-        onClick={() => !isCompleted && onNoteClick()}
       >
-        <span className="truncate">{voiceNoteTitle}</span>
-        {!isCompleted && (
-          <ExternalLink className="size-3 opacity-0 group-hover/note:opacity-100 transition-opacity" />
-        )}
+        {voiceNoteTitle}
+        <ExternalLink
+          className={cn(
+            "size-4 ml-1",
+            !isCompleted ? "text-blue-500" : "text-gray-400"
+          )}
+        />
       </div>
     </TableCell>
   );

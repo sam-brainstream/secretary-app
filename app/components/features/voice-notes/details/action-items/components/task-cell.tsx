@@ -10,12 +10,13 @@ interface TaskCellProps {
   task: string;
   isCompleted: boolean;
   onTaskChange: (task: string) => void;
+  compact?: boolean;
 }
 
 /**
  * Component for the task cell in an action item row
  */
-export function TaskCell({ task, isCompleted, onTaskChange }: TaskCellProps) {
+export function TaskCell({ task, isCompleted, onTaskChange, compact = false }: TaskCellProps) {
   const [isTaskEditing, setIsTaskEditing] = useState(false);
   const [editedTask, setEditedTask] = useState(task);
   const taskRef = useRef<HTMLDivElement>(null);
@@ -70,7 +71,7 @@ export function TaskCell({ task, isCompleted, onTaskChange }: TaskCellProps) {
   return (
     <TableCell
       className={cn(
-        "p-3",
+        compact ? "p-2" : "p-3",
         isCompleted && "text-gray-500",
         isTaskEditing && "p-0"
       )}

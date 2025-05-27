@@ -2,19 +2,21 @@ import { z } from "zod";
 import { TableCell } from "~/components/ui/table";
 import StatusBadge from "~/components/features/actions/status-badge";
 import { ActionItemStatus } from "~/types/action-item-types";
+import { cn } from "~/lib/utils";
 
 interface StatusCellProps {
   status: z.infer<typeof ActionItemStatus>;
   isCompleted: boolean;
   onStatusChange: (status: string) => void;
+  compact?: boolean;
 }
 
 /**
  * Component for the status cell in an action item row
  */
-export function StatusCell({ status, isCompleted, onStatusChange }: StatusCellProps) {
+export function StatusCell({ status, isCompleted, onStatusChange, compact = false }: StatusCellProps) {
   return (
-    <TableCell className="p-3">
+    <TableCell className={cn(compact ? "p-2" : "p-3")}>
       <StatusBadge
         onChange={(val) => {
           if (!isCompleted && typeof val === "string") {
@@ -23,6 +25,7 @@ export function StatusCell({ status, isCompleted, onStatusChange }: StatusCellPr
         }}
         value={status}
         disabled={isCompleted}
+        className={compact ? "text-xs" : ""}
       />
     </TableCell>
   );

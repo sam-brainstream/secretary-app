@@ -110,6 +110,7 @@ export default function ActionItemRow({
         isCompleted={isCompleted}
         onCompletionChange={handleCompletionChange}
         onDelete={handleDeleteItem}
+        compact={compact}
       />
 
       {/* Task cell */}
@@ -117,6 +118,7 @@ export default function ActionItemRow({
         task={task}
         isCompleted={isCompleted}
         onTaskChange={handleTaskChange}
+        compact={compact}
       />
 
       {/* Due date cell */}
@@ -124,6 +126,7 @@ export default function ActionItemRow({
         dueDate={dueDate}
         isCompleted={isCompleted}
         onDueDateChange={handleDueDateChange}
+        compact={compact}
       />
 
       {/* Assigned cell */}
@@ -131,6 +134,7 @@ export default function ActionItemRow({
         assignedTo={assignedTo}
         isCompleted={isCompleted}
         onAssignedChange={handleAssignedChange}
+        compact={compact}
       />
 
       {/* Status cell */}
@@ -138,6 +142,7 @@ export default function ActionItemRow({
         status={status}
         isCompleted={isCompleted}
         onStatusChange={handleStatusChange}
+        compact={compact}
       />
 
       {!compact && (
