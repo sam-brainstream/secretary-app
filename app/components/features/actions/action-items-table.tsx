@@ -82,10 +82,10 @@ export default function ActionItemsTable({
     const appFormat = `${shortMonth} ${day}${daySuffix}`; // e.g., "May 18th"
 
     const searchTermLower = searchTerm.toLowerCase().trim();
-    
+
     // Check for specific day number in search term
     const dayNumberMatch = searchTermLower.match(/\b(\d{1,2})(st|nd|rd|th)?\b/);
-    
+
     // Check for month name - using a more flexible approach for partial matches
     const monthPatterns = {
       jan: "january",
@@ -99,43 +99,66 @@ export default function ActionItemsTable({
       sep: "september",
       oct: "october",
       nov: "november",
-      dec: "december"
+      dec: "december",
     };
-    
+
     // Check if search term contains any part of a month name
     let matchedMonth = null;
     for (const [shortName, fullName] of Object.entries(monthPatterns)) {
-      if (searchTermLower.includes(shortName) || 
-          (shortName.length >= 2 && searchTermLower.includes(shortName.substring(0, 2))) ||
-          searchTermLower.includes(fullName)) {
+      if (
+        searchTermLower.includes(shortName) ||
+        (shortName.length >= 2 &&
+          searchTermLower.includes(shortName.substring(0, 2))) ||
+        searchTermLower.includes(fullName)
+      ) {
         matchedMonth = shortName;
         break;
       }
     }
-    
+
     // If search has both month and day, they must match exactly
     if (dayNumberMatch && matchedMonth) {
       const searchDay = parseInt(dayNumberMatch[1]);
       const currentMonth = date.getMonth();
       const monthIndex = [
-        "jan", "feb", "mar", "apr", "may", "jun",
-        "jul", "aug", "sep", "oct", "nov", "dec"
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec",
       ].indexOf(matchedMonth);
-      
+
       return monthIndex === currentMonth && searchDay === day;
     }
-    
+
     // If only searching for a month, return true if month matches
     if (matchedMonth && !dayNumberMatch) {
       const currentMonth = date.getMonth();
       const monthIndex = [
-        "jan", "feb", "mar", "apr", "may", "jun",
-        "jul", "aug", "sep", "oct", "nov", "dec"
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec",
       ].indexOf(matchedMonth);
-      
+
       return monthIndex === currentMonth;
     }
-    
+
     // If only searching for a day number, match that specific day
     if (dayNumberMatch && !matchedMonth) {
       const searchDay = parseInt(dayNumberMatch[1]);
@@ -161,7 +184,6 @@ export default function ActionItemsTable({
       return formatLower === searchTermLower;
     });
   };
-
 
   // Helper function to get day suffix (matches the one in utils.ts)
   const getDaySuffix = (day: number): string => {
@@ -223,12 +245,20 @@ export default function ActionItemsTable({
   return (
     <div
       className={cn(
-        "border bg-white border-b-0 border-l-0 border-r-0",
+        "border bg-white",
+        compact
+          ? "border-0 rounded-md shadow-sm"
+          : "border-b-0 border-l-0 border-r-0",
         className
       )}
     >
       {/* Header with toggle and controls */}
-      <div className="flex items-center justify-end p-4 border-b">
+      <div
+        className={cn(
+          "flex items-center border-b",
+          compact ? "justify-between p-2" : "justify-end p-4"
+        )}
+      >
         <div className="flex items-center justify-evenly gap-2">
           {!compact && (
             <div className="relative w-64">
@@ -246,9 +276,17 @@ export default function ActionItemsTable({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-1">
-                <Filter className="h-4 w-4" />
-                {filterStatus ? <span>Filtered</span> : <span>Filter</span>}
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn("gap-1", compact && "h-7 px-2 text-xs")}
+              >
+                <Filter className={cn(compact ? "h-3 w-3" : "h-4 w-4")} />
+                {filterStatus ? (
+                  <span>{compact ? "" : "Filtered"}</span>
+                ) : (
+                  <span>{compact ? "" : "Filter"}</span>
+                )}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -293,10 +331,13 @@ export default function ActionItemsTable({
             size="sm"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="p-2"
+            className={cn(compact ? "p-1.5" : "p-2")}
           >
             <RefreshCw
-              className={cn("h-4 w-4", isFetching && "animate-spin")}
+              className={cn(
+                compact ? "h-3.5 w-3.5" : "h-4 w-4",
+                isFetching && "animate-spin"
+              )}
             />
           </Button>
         </div>
@@ -324,17 +365,35 @@ export default function ActionItemsTable({
               <>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[75px]"></TableHead>
+                    <TableHead
+                      className={cn(compact ? "w-[60px] p-2" : "w-[75px] p-3")}
+                    ></TableHead>
                     {headers.map((header) => (
                       <TableHead
                         key={header}
                         className={cn(
                           "font-medium text-gray-700",
-                          header === "Task" ? "w-[25%]" : "",
-                          header === "Due" || header === "Assigned"
-                            ? "w-[15%]"
+                          compact ? "p-2 text-sm" : "p-3",
+                          header === "Task"
+                            ? compact
+                              ? "w-[35%]"
+                              : "w-[25%]"
                             : "",
-                          header === "Status" ? "w-[10%]" : "",
+                          header === "Due"
+                            ? compact
+                              ? "w-[20%]"
+                              : "w-[15%]"
+                            : "",
+                          header === "Assigned"
+                            ? compact
+                              ? "w-[20%]"
+                              : "w-[15%]"
+                            : "",
+                          header === "Status"
+                            ? compact
+                              ? "w-[15%]"
+                              : "w-[10%]"
+                            : "",
                           header === "Note" ? "w-[15%]" : "",
                           header === "Date" ? "w-[10%]" : ""
                         )}
