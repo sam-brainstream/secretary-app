@@ -14,6 +14,8 @@ export default function AccountTab({}: props) {
     queryKey: ["userObject", accessToken],
     queryFn: () => getUser(user?.id || "", accessToken || ""),
     enabled: !!accessToken && !!user,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [firstName, setFirstName] = useState(userData?.first_name);
