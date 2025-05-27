@@ -43,14 +43,8 @@ export default function SmartActionResultContent({
       width: 100%;
     }
 
-    th, td {
-      border: 1px solid #ddd;
-      padding: 8px;
-      text-align: left;
-    }
-
     th {
-      background-color: #f2f2f2;
+      background-color: #f1f1f1;
     }
     </style>
   `;
