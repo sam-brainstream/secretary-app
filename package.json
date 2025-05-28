@@ -29,6 +29,7 @@
     "@radix-ui/react-tooltip": "^1.1.8",
     "@react-router/node": "^7.5.0",
     "@react-router/serve": "^7.5.0",
+    "@sentry/browser": "^9.23.0",
     "@supabase/auth-js": "^2.69.1",
     "@supabase/supabase-js": "^2.49.4",
     "@tanstack/react-query": "^5.74.3",

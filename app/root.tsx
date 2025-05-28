@@ -7,6 +7,8 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import * as Sentry from "@sentry/browser";
+
 import { useEffect } from "react";
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -14,6 +16,17 @@ import { AppSidebar } from "./components/features/app/app-sidebar";
 import Providers from "./components/features/providers";
 import { Toaster } from "./components/ui/sonner";
 import { supabase } from "./lib/auth/supabaseClient";
+import { defaultOptions } from "tauri-plugin-sentry-api";
+
+Sentry.init({
+  ...defaultOptions,
+  // Add your own config overrides if needed
+  tracesSampleRate: 1.0, // or 0.1 for production
+  beforeSend(event) {
+    // Optional: filter or modify events before sending
+    return event;
+  },
+});
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },

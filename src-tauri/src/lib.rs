@@ -6,7 +6,12 @@ use tauri::Error as TauriError;
 
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_shell::ShellExt;
+use tauri_plugin_sentry::{sentry};
 
+fn report_error(error: &str) {
+    sentry::capture_message(error, sentry::Level::Error);
+    eprintln!("{}", error);
+}
 
 #[tauri::command(async)]
 async fn upload_audio(
@@ -27,7 +32,6 @@ async fn upload_audio(
     let result = tokio::task::spawn_blocking(move || {
         use std::time::Instant;
 
-        // Print current working directory
         let start = Instant::now();
         let cwd = std::env::current_dir()
             .map_err(|e| format!("Failed to get current directory: {:?}", e))?;
@@ -35,21 +39,19 @@ async fn upload_audio(
         println!("Time to get current directory: {:?}", start.elapsed());
 
         println!("FILE PATH: {:?}", file_path);
-        // Convert to absolute path
         let start = Instant::now();
         let absolute_path = std::fs::canonicalize(&file_path)
             .map_err(|e| format!("Failed to convert to absolute path: {:?}", e))?;
         println!("Time to convert to absolute path: {:?}", start.elapsed());
         println!("Absolute file path: {:?}", absolute_path);
 
-        // Check if the file exists
         let start = Instant::now();
         if !absolute_path.exists() {
+            report_error("upload_audio: File does not exist");
             return Err("File does not exist".to_string());
         }
         println!("Time to check file existence: {:?}", start.elapsed());
 
-        // Get file name
         let file_name = absolute_path
             .file_name()
             .ok_or_else(|| "Failed to get file name".to_string())?
@@ -58,13 +60,11 @@ async fn upload_audio(
             .to_string();
         println!("File name: {:?}", file_name);
 
-        // Read the file as raw bytes
         let start = Instant::now();
         let file_content =
             std::fs::read(&absolute_path).map_err(|e| format!("Failed to read file: {:?}", e))?;
         println!("Time to read file: {:?}", start.elapsed());
 
-        // Create multipart form
         let start = Instant::now();
         let file_part = reqwest::blocking::multipart::Part::bytes(file_content)
             .file_name(file_name.clone())
@@ -82,7 +82,7 @@ async fn upload_audio(
         let client = reqwest::blocking::Client::new();
         let response = client
             .post(url)
-            .bearer_auth(token) // Add the Bearer token for authentication
+            .bearer_auth(token)
             .multipart(form)
             .send()
             .map_err(|e| format!("Request failed: {}", e))?;
@@ -98,35 +98,26 @@ async fn upload_audio(
     result
 }
 
-// #[tauri::command]
-// fn print_local_devices() {
-//     let host = cpal::default_host();
-//     let devices = host.devices().unwrap();
-
-//     for device in devices {
-//         println!("Device: {}", device.name().unwrap());
-//     }
-// }
-
 #[tauri::command(async)]
 async fn get_combined_url() -> Result<String, String> {
     tokio::task::spawn_blocking(move || {
         let command = "GET_COMBINED_URL";
         let mut stream: UnixStream = get_unix_stream();
 
-        // Send the command.
-        stream
-            .write_all(command.as_bytes())
-            .map_err(|e| format!("Write failed: {}", e))?;
+        if let Err(e) = stream.write_all(command.as_bytes()) {
+            let msg = format!("Write failed: {}", e);
+            report_error(&msg);
+            return Err(msg);
+        }
 
         let mut response = String::new();
-        stream
-            .read_to_string(&mut response)
-            .map_err(|e| format!("Read failed: {}", e))?;
+        if let Err(e) = stream.read_to_string(&mut response) {
+            let msg = format!("Read failed: {}", e);
+            report_error(&msg);
+            return Err(msg);
+        }
 
-        // Remove null characters from the response
         let cleaned_response: String = response.chars().filter(|&c| c != '\0').collect();
-
         println!("{:#}", cleaned_response);
         Ok(cleaned_response)
     })
@@ -138,51 +129,42 @@ async fn get_combined_url() -> Result<String, String> {
 fn get_system_recording_url() -> String {
     let command = "GET_SYSTEM_RECORDING_URL";
     let mut stream: UnixStream = get_unix_stream();
-    // Send the command.
     let _ = stream.write_all(command.as_bytes());
     let mut response = String::new();
-    let _ = stream.read_to_string(&mut response).unwrap();
-
-    // Remove null characters from the response
-    let cleaned_response: String = response.chars().filter(|&c| c != '\0').collect();
-    print!("{:#}", cleaned_response);
-    cleaned_response
+    if let Err(e) = stream.read_to_string(&mut response) {
+        report_error(&format!("Read failed: {}", e));
+    }
+    response.chars().filter(|&c| c != '\0').collect()
 }
 
 #[tauri::command]
 fn get_recording_dir() -> String {
     let command = "GET_RECORDING_DIR";
     let mut stream: UnixStream = get_unix_stream();
-    // Send the command.
     let _ = stream.write_all(command.as_bytes());
     let mut response = String::new();
-    let _ = stream.read_to_string(&mut response).unwrap();
-
-    // Remove null characters from the response
-    let cleaned_response: String = response.chars().filter(|&c| c != '\0').collect();
-    print!("{:#}", cleaned_response);
-    cleaned_response
+    if let Err(e) = stream.read_to_string(&mut response) {
+        report_error(&format!("Read failed: {}", e));
+    }
+    response.chars().filter(|&c| c != '\0').collect()
 }
 
 #[tauri::command]
 fn get_recording_urls() -> String {
     let command = "GET_RECORDING_URLS";
     let mut stream: UnixStream = get_unix_stream();
-    // Send the command.
     let _ = stream.write_all(command.as_bytes());
     let mut response = String::new();
-    let _ = stream.read_to_string(&mut response).unwrap();
-
-    // Remove null characters from the response
-    let cleaned_response: String = response.chars().filter(|&c| c != '\0').collect();
-    print!("{:#}", cleaned_response);
-    cleaned_response
+    if let Err(e) = stream.read_to_string(&mut response) {
+        report_error(&format!("Read failed: {}", e));
+    }
+    response.chars().filter(|&c| c != '\0').collect()
 }
 
 #[tauri::command]
 fn add_pid(pid: &str) {
     if let Err(e) = process_pid_command(pid, "ADD") {
-        eprintln!("Error processing PID command: {}", e);
+        report_error(&format!("Error processing PID command: {}", e));
     }
 }
 
@@ -240,54 +222,39 @@ fn process_pid_command(pid: &str, action: &str) -> std::result::Result<(), tauri
             )))
         }
     };
-    // Command to send to the server.
     let command = format!("{}_PID {}\n", action, pid);
-    // Send command
     dispatch_command(command.as_str());
-
     Ok(())
 }
 
 fn dispatch_command(command: &str) {
     let mut stream: UnixStream = get_unix_stream();
-
-    // Send the command
     let _ = stream.write_all(command.as_bytes());
-
-    // Wait for response to avoid broken pipe on server
     let mut response = String::new();
-    let _ = stream.read_to_string(&mut response);
-
+    if let Err(e) = stream.read_to_string(&mut response) {
+        report_error(&format!("Dispatch command read failed: {}", e));
+    }
     println!("Server response: {}", response);
 }
 
-
 fn expect_command(command: &str) -> Vec<HashMap<String, Value>> {
     let mut stream: UnixStream = get_unix_stream();
-    // Send the command.
     let _ = stream.write_all(command.as_bytes());
     let mut response = String::new();
-    let _ = stream.read_to_string(&mut response).unwrap();
-
-    // Remove null characters from the response
+    if let Err(e) = stream.read_to_string(&mut response) {
+        report_error(&format!("Read failed: {}", e));
+    }
     let cleaned_response: String = response.chars().filter(|&c| c != '\0').collect();
-
-    // Parse the JSON response into a Vec<HashMap<String, Value>>
-    let parsed: Vec<HashMap<String, Value>> =
-        serde_json::from_str(&cleaned_response).expect("Failed to parse JSON response");
-    parsed
+    serde_json::from_str(&cleaned_response).expect("Failed to parse JSON response")
 }
 
 fn get_unix_stream() -> UnixStream {
     let socket_path = "/tmp/audio_tap_server_socket";
-    // Attempt to get the Unix stream and handle potential errors.
     match UnixStream::connect(socket_path) {
         Ok(stream) => stream,
         Err(e) => {
-            eprintln!("Failed to connect to Unix socket: {}", e);
-            // Handle the error gracefully by creating a dummy UnixStream
-            // or returning a default value that won't cause a panic.
-            // Here, we will create a pair of connected UnixStream for fallback.
+            let error_msg = format!("Failed to connect to Unix socket: {}", e);
+            report_error(&error_msg);
             let (stream, _) = UnixStream::pair().expect("Failed to create fallback UnixStream");
             stream
         }
@@ -296,7 +263,18 @@ fn get_unix_stream() -> UnixStream {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let client = sentry::init((
+        "https://389003a2ec19842a958050ff4757c06e@o4509402429456384.ingest.us.sentry.io/4509403044315136",
+        sentry::ClientOptions {
+            release: sentry::release_name!(),
+            auto_session_tracking: true,
+            send_default_pii: true,
+            ..Default::default()
+        },
+    ));
+
     tauri::Builder::default()
+        .plugin(tauri_plugin_sentry::init(&client))
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
@@ -309,7 +287,7 @@ pub fn run() {
                         .build(),
                 )?;
             }
-            // AudioTapManager binary spawning in lib.rs
+
             let tap_car_enabled = false;
             if tap_car_enabled {
                 let test = app.shell().sidecar("audiotapmanager").unwrap();

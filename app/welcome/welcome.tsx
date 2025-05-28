@@ -177,7 +177,7 @@ export function Welcome() {
               </span>
             </div>
             <div className="w-full text-center text-sm text-gray-300 select-none">
-              alpha v0.1.4 "Kast Patch"
+              alpha v0.1.4.4
             </div>
           </div>
         </header>
@@ -195,6 +195,13 @@ export function Welcome() {
           )}
         </div>
         <DashboardStatistics />
+        <Button
+          onClick={() => {
+            throw new Error("This is your first error!");
+          }}
+        >
+          Break the world
+        </Button>
       </div>
     </main>
   );

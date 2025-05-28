@@ -34,7 +34,7 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
   const [isRecording, setIsRecording] = useState(false);
 
   // Get the user ID from authentication context
-  // const { userId, getToken } = useAuth();
+  const { userId, accessToken } = useAuth();
 
   // State to track if a recording has been made
   const [hasRecorded, setHasRecorded] = useState(false);
@@ -46,8 +46,6 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
   // Navigation hook for redirecting users
   const navigate = useNavigate();
 
-  // User hook
-  const { userId, accessToken } = useAuth();
   // User note hook
   const {
     isNoteUploading: isNoteLoading,
