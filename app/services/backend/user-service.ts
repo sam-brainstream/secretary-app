@@ -187,7 +187,7 @@ export const getVoiceNoteById = async (
     console.log(`Fetching note with ID: ${noteId}`);
     const url = `${getBackendURL()}/note/by_id/${noteId}`;
     console.log(`API URL: ${url}`);
-    
+
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -199,27 +199,25 @@ export const getVoiceNoteById = async (
     }
 
     const data = await response.json();
-    console.log('API response:', data);
-    
+
     if (data.error) {
       console.error("API error:", data.message);
       return null;
     }
-    
+
     // Make sure the data has the expected structure
     // The VoiceNote type expects certain fields
     const processedData = {
       id: data.id || noteId,
-      title: data.title || '',
-      transcript: data.transcript || '',
-      audio_url: data.audio_url || '',
+      title: data.title || "",
+      transcript: data.transcript || "",
+      audio_url: data.audio_url || "",
       created_at: data.created_at || new Date().toISOString(),
       duration_seconds: data.duration_seconds || 0,
       action_results: data.action_results || [],
-      ...data // Include any other fields from the original data
+      ...data, // Include any other fields from the original data
     };
-    
-    console.log('Processed note data:', processedData);
+
     return processedData;
   } catch (error) {
     console.error(`Failed to fetch note with ID ${noteId}:`, error);
@@ -313,7 +311,6 @@ export async function updateUser(
 export const getUserSubscriptionPlan = async (
   token: string | null
 ): Promise<z.infer<typeof UserSubscriptionPlan>> => {
-  console.log("Trying to get subscription plan...");
   try {
     const response = await fetch(`${getBackendURL()}/user/subscription`, {
       headers: {
@@ -326,7 +323,6 @@ export const getUserSubscriptionPlan = async (
       );
     }
     const subscription = await response.json();
-    console.log("Subscription: ", subscription);
     return subscription.subscription_plan;
   } catch (error) {
     console.error(`Error fetching user subscription:`, error);
