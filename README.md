@@ -1,87 +1,97 @@
-# Welcome to React Router!
+# Secretary App
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Secretary is a desktop productivity application that helps you manage notes, action items, and tasks efficiently.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+![Secretary App](public/logo.webp)
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- 📝 **Voice Notes Management**: Create, view, and organize voice notes with transcription
+- ✅ **Action Items**: Track and manage tasks and action items
+- 🔄 **Smart Actions**: Automate common tasks with intelligent actions
+- 👤 **User Authentication**: Secure login and user management
+- 🎨 **Modern UI**: Beautiful, responsive interface built with React and Tailwind CSS
+- 🔒 **Cross-Platform**: Desktop application for macOS (built with Tauri)
 
-## Getting Started
+## Tech Stack
+
+- **Frontend**: React 19, React Router 7, TailwindCSS 4
+- **Backend**: Rust (Tauri)
+- **Authentication**: Clerk
+- **State Management**: Zustand, TanStack Query
+- **UI Components**: Radix UI, Lucide React icons
+- **Styling**: Tailwind CSS with custom animations
+
+## Development
+
+### Prerequisites
+
+- Node.js (latest LTS)
+- Rust toolchain
+- pnpm package manager
 
 ### Installation
 
 Install the dependencies:
 
 ```bash
-npm install
+pnpm install
 ```
 
 ### Development
 
-Start the development server with HMR:
+Start the development server:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+This will start both the React frontend and the Tauri backend.
 
 ## Building for Production
 
 Create a production build:
 
 ```bash
-npm run build
+pnpm build
 ```
 
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
+## Project Structure
 
 ```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
+├── app/                  # React application code
+│   ├── components/       # UI components
+│   ├── routes/           # Application routes
+│   ├── services/         # API services
+│   └── welcome/          # Welcome screen
+├── src-tauri/            # Rust backend code
+│   ├── src/              # Rust source code
+│   └── Cargo.toml        # Rust dependencies
+└── public/               # Static assets
 ```
 
-## Styling
+## Features in Detail
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+### Notes Management
+
+The app provides a powerful interface for managing voice notes, with features like:
+
+- Voice recording and transcription
+- Note organization and search
+- Split-panel view for browsing and viewing notes
+
+### Action Items
+
+Track tasks and action items with due dates, priorities, and completion status.
+
+### Smart Actions
+
+Automate common tasks with intelligent actions that can be triggered based on various events.
+
+## License
+
+Proprietary - All Rights Reserved
 
 ---
 
-Built with ❤️ using React Router.
+Built with ❤️ using React, Tauri, and Rust
