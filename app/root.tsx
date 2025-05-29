@@ -18,15 +18,15 @@ import { Toaster } from "./components/ui/sonner";
 import { supabase } from "./lib/auth/supabaseClient";
 import { defaultOptions } from "tauri-plugin-sentry-api";
 
-Sentry.init({
-  ...defaultOptions,
-  // Add your own config overrides if needed
-  tracesSampleRate: 1.0, // or 0.1 for production
-  beforeSend(event) {
-    // Optional: filter or modify events before sending
-    return event;
-  },
-});
+// Sentry.init({
+//   ...defaultOptions,
+//   // Add your own config overrides if needed
+//   tracesSampleRate: 1.0, // or 0.1 for production
+//   beforeSend(event) {
+//     // Optional: filter or modify events before sending
+//     return event;
+//   },
+// });
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },

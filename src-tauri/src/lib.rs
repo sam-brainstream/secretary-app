@@ -5,8 +5,8 @@ use std::os::unix::net::UnixStream;
 use tauri::Error as TauriError;
 
 use tauri::{AppHandle, Emitter};
+use tauri_plugin_sentry::sentry;
 use tauri_plugin_shell::ShellExt;
-use tauri_plugin_sentry::{sentry};
 
 fn report_error(error: &str) {
     sentry::capture_message(error, sentry::Level::Error);
@@ -274,6 +274,8 @@ pub fn run() {
     ));
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_sentry::init(&client))
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::new().build())

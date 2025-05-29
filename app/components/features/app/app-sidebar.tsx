@@ -36,7 +36,7 @@ import PremiumMeter from "./premium-meter";
 // Menu items.
 const items = [
   {
-    title: "Dashboard",
+    title: "Smashboard",
     url: "/",
     icon: LayoutDashboard,
   },

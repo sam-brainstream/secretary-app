@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Secretary",
-  "version": "0.1.4",
+  "version": "0.1.9",
   "identifier": "com.secretary.dev",
   "build": {
     "frontendDist": "../build/client",
@@ -27,7 +27,7 @@
     "active": true,
     "createUpdaterArtifacts": true,
     "externalBin": ["bin/ffmpeg", "bin/ffprobe", "bin/wiretap"],
-    "targets": "all",
+    "targets": ["app"],
     "icon": ["icons/824x824.png"],
     "macOS": {
       "entitlements": "src-tauri/Entitlements.plist",
