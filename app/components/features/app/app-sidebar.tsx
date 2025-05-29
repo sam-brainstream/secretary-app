@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import env from "env";
 import {
   LayoutDashboard,
@@ -15,6 +16,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { getUserSubscriptionPlan } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 import {
   Sidebar,
@@ -27,16 +29,13 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "../../ui/sidebar";
-import UsageMeter from "./usage-meter";
-import { Button } from "~/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
-import { getUserSubscriptionPlan } from "~/services/backend/user-service";
 import PremiumMeter from "./premium-meter";
+import UsageMeter from "./usage-meter";
 
 // Menu items.
 const items = [
   {
-    title: "Smashboard",
+    title: "Dashboard",
     url: "/",
     icon: LayoutDashboard,
   },
