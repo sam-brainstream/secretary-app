@@ -172,6 +172,9 @@
         }
       ]
     },
-    "sentry:default"
+    "sentry:default",
+    "updater:default",
+    "process:allow-restart",
+    "process:default"
   ]
 }

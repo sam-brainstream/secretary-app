@@ -23,6 +23,8 @@ import {
   getUserUsage,
 } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
+import { check } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
 
 export function Welcome() {
   // unTapAll(); // 🧹 clean-up to make sure no lingering processes are left over on startup
@@ -52,6 +54,38 @@ export function Welcome() {
   ];
 
   const binaries = ["ffmpeg", "ffprobe", "wiretap"];
+
+  const checkForUpdates = async () => {
+    const update = await check();
+    if (update) {
+      console.log(
+        `found update ${update.version} from ${update.date} with notes ${update.body}`
+      );
+      let downloaded = 0;
+      let contentLength = 0;
+      // alternatively we could also call update.download() and update.install() separately
+      await update.downloadAndInstall((event) => {
+        switch (event.event) {
+          case "Started":
+            contentLength = event.data.contentLength || 0;
+            console.log(
+              `started downloading ${event.data.contentLength} bytes`
+            );
+            break;
+          case "Progress":
+            downloaded += event.data.chunkLength;
+            console.log(`downloaded ${downloaded} from ${contentLength}`);
+            break;
+          case "Finished":
+            console.log("download finished");
+            break;
+        }
+      });
+
+      console.log("update installed");
+      await relaunch();
+    }
+  };
 
   const preloadData = async () => {
     setLoading(true);
@@ -137,6 +171,7 @@ export function Welcome() {
     if (isSignedIn) {
       preloadData();
     }
+    checkForUpdates();
   }, []);
 
   // Use a static variable to track if sidecars have been spawned in this app session
@@ -177,7 +212,7 @@ export function Welcome() {
               </span>
             </div>
             <div className="w-full text-center text-sm text-gray-300 select-none">
-              alpha v0.1.4.4
+              alpha v0.1.4.4, fart boys
             </div>
           </div>
         </header>
@@ -195,13 +230,6 @@ export function Welcome() {
           )}
         </div>
         <DashboardStatistics />
-        <Button
-          onClick={() => {
-            throw new Error("This is your first error!");
-          }}
-        >
-          Break the world
-        </Button>
       </div>
     </main>
   );
