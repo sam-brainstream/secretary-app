@@ -39,9 +39,6 @@ export function Welcome() {
   };
 
   useEffect(() => {
-    if (localStorage.getItem("finishedLoading") === "true") {
-      return;
-    }
     const init = async () => {
       if (isSignedIn) {
         setLoading(true);
@@ -58,13 +55,16 @@ export function Welcome() {
       }
 
       if (getEnvironment() === "prod") {
+        console.log("Spawning sidecars...");
         spawnAllSidecars();
+        console.log("Sidecars spawned.");
+      } else {
+        console.log("Not spawning sidecars.");
       }
 
       checkForUpdates();
       setCurrentVersion();
       unmute();
-      localStorage.setItem("finishedLoading", "true");
     };
 
     init();
