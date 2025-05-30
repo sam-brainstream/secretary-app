@@ -212,6 +212,19 @@ fn stop_recording() {
     dispatch_command("STOP");
 }
 
+#[tauri::command]
+fn mute() {
+    println!("Muting...");
+    dispatch_command("MUTE");
+}
+
+#[tauri::command]
+fn unmute() {
+    println!("Unmuting...");
+    dispatch_command("UNMUTE");
+}
+
+
 fn process_pid_command(pid: &str, action: &str) -> std::result::Result<(), tauri::Error> {
     let pid: i32 = match pid.parse() {
         Ok(num) => num,
@@ -313,6 +326,8 @@ pub fn run() {
             upload_audio,
             get_combined_url,
             get_recording_urls,
+            mute,
+            unmute,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

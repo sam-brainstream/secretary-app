@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { getVersion } from "@tauri-apps/api/app";
 import { check } from "@tauri-apps/plugin-updater";
 import env from "env";
 import { Loader2 } from "lucide-react";
@@ -11,8 +11,8 @@ import { Button } from "~/components/ui/button";
 import { supabase } from "~/lib/auth/supabaseClient";
 import { preloadAllData, spawnAllSidecars } from "~/lib/boot";
 import { getEnvironment } from "~/lib/dev";
+import { unmute } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
-import { getVersion } from "@tauri-apps/api/app";
 
 export function Welcome() {
   const navigate = useNavigate();
@@ -22,7 +22,7 @@ export function Welcome() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [version, setVersion] = useState("");
 
-  const getCurrentVersion = async () => {
+  const setCurrentVersion = async () => {
     const version = await getVersion();
     setVersion(version);
   };
@@ -60,7 +60,8 @@ export function Welcome() {
       }
 
       checkForUpdates();
-      getCurrentVersion();
+      setCurrentVersion();
+      unmute();
       localStorage.setItem("finishedLoading", "true");
     };
 
@@ -92,7 +93,7 @@ export function Welcome() {
               </span>
             </div>
             <div className="w-full text-center text-sm text-gray-300 select-none">
-              v{version}
+              {version}
             </div>
           </div>
         </header>

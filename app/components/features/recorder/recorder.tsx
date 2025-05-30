@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -7,17 +8,18 @@ import { useDialogStore } from "~/hooks/use-dialog";
 import { processRecordingUrls } from "~/lib/ffmpeg";
 import {
   getRecordingUrls,
+  mute,
   startRecording,
   stopRecording,
-  tapAll,
+  unmute,
   uploadAudio,
 } from "~/lib/ipc";
+import { getPersistentValue, PersistentKeys } from "~/lib/persistent-storage";
+import { getUserUsage } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { ConfirmationDialog } from "../app/confirmation-dialog";
 import RecorderCircles from "./recorder-circles";
-import { useQuery } from "@tanstack/react-query";
-import { getUserUsage } from "~/services/backend/user-service";
 
 type RecorderProps = {
   mode: "default" | "scribe";
@@ -60,22 +62,30 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     refetchOnWindowFocus: false,
   });
 
-  /**
-   * Handles the click event for starting or stopping the recording.
-   * Toggles the recording state and updates the UI accordingly.
-   */
-  const handleClick = () => {
-    if (usage && usage / 60 >= 300) {
+  const handleLimitCheck = async () => {
+    const subscription = await getPersistentValue(
+      PersistentKeys.SubscriptionPlan
+    );
+    if (usage && usage / 60 >= 300 && subscription !== "EXECUTIVE") {
       toast(
         "📢 You have reached your monthly limit. Please upgrade to continue."
       );
       return;
     }
-    setIsRecording(!isRecording);
+  };
+
+  /**
+   * Handles the click event for pausing or resuming the recording.
+   * Toggles the recording state and updates the UI accordingly.
+   */
+  const handleClick = async () => {
+    await handleLimitCheck();
+    !hasRecorded && startRecording();
     setHasRecorded(true);
+    setIsRecording(!isRecording);
     isRecording
-      ? stopRecording() // Stop recording
-      : (tapAll(), startRecording()); // Start recording
+      ? mute() // Pause recording
+      : unmute(); // Start recording
   };
 
   const handleStopRecording = () => {
@@ -96,10 +106,12 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
   const handleSubmit = async () => {
     if (isRecording) {
       handleStopRecording(); // Stop the recording if it's currently in progress
+      unmute(); // unmute aggregate device after submit for clean up
     }
     // Reset the recorded state to false as the submission process begins
     setHasRecorded(false);
     try {
+      await handleLimitCheck();
       // Retrieve the combined audio URL
       const recordingUrls = await getRecordingUrls();
       const url = await processRecordingUrls(recordingUrls);
@@ -147,6 +159,8 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     openDialog(
       () => {
         closeDialog(); // Close the dialog
+        stopRecording();
+        setHasRecorded(false);
         toast("Recording discarded."); // Show discard message
       },
       () => {}
@@ -172,6 +186,7 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
         <Button
           onClick={handleDiscard}
           className="select-none"
+          variant={"outline"}
           disabled={!hasRecorded} // Disable button if no recording has been made
         >
           {" "}

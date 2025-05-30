@@ -70,6 +70,14 @@ export async function stopRecording() {
   invoke("stop_recording");
 }
 
+export async function mute() {
+  invoke("mute");
+}
+
+export async function unmute() {
+  invoke("unmute");
+}
+
 /**
  * Uploads an audio file to the server.
  *

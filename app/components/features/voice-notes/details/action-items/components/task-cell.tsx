@@ -16,7 +16,12 @@ interface TaskCellProps {
 /**
  * Component for the task cell in an action item row
  */
-export function TaskCell({ task, isCompleted, onTaskChange, compact = false }: TaskCellProps) {
+export function TaskCell({
+  task,
+  isCompleted,
+  onTaskChange,
+  compact = false,
+}: TaskCellProps) {
   const [isTaskEditing, setIsTaskEditing] = useState(false);
   const [editedTask, setEditedTask] = useState(task);
   const taskRef = useRef<HTMLDivElement>(null);
@@ -49,10 +54,6 @@ export function TaskCell({ task, isCompleted, onTaskChange, compact = false }: T
     setIsTaskEditing(false);
     if (editedTask !== task) {
       onTaskChange(editedTask);
-      toast("Task updated", {
-        description: "Your changes have been saved.",
-        duration: 2000,
-      });
     }
   };
 
