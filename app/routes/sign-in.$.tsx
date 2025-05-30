@@ -14,9 +14,12 @@ import {
   initializeDefaultSettings,
 } from "~/lib/persistent-storage";
 import { checkUserExists, createUser } from "~/services/backend/user-service";
+import { useAuth } from "~/stores/use-auth";
 
 export default function SignInPage() {
   const navigate = useNavigate();
+
+  const { accessToken } = useAuth();
 
   const [port, setPort] = useState(0);
   const [email, setEmail] = useState("");
@@ -99,6 +102,9 @@ export default function SignInPage() {
           } catch (exchangeError) {
             console.error("Error during OAuth code exchange:", exchangeError);
             setStatusText("An unexpected error occurred.");
+            if (accessToken) {
+              navigate("/");
+            }
           }
         } else {
           console.error("No code found in the URL.");
