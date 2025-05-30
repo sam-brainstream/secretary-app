@@ -53,6 +53,8 @@ export function Welcome() {
         } finally {
           setLoading(false);
         }
+      } else {
+        navigate("/sign-in");
       }
 
       if (getEnvironment() === "prod") {
@@ -99,10 +101,10 @@ export function Welcome() {
         </header>
         <div>
           {!isSignedIn && (
-            <div className="flex justify-center items-center align-center content-center">
+            <div className="flex justify-center items-center align-center content-center translate-y-[10rem]">
               <Button
                 size={"lg"}
-                className=""
+                className="px-16 py-8 text-md"
                 onClick={() => navigate("/sign-in")}
               >
                 Login
@@ -110,7 +112,7 @@ export function Welcome() {
             </div>
           )}
         </div>
-        <DashboardStatistics />
+        {isSignedIn && <DashboardStatistics />}
       </div>
     </main>
   );
