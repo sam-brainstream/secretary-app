@@ -38,6 +38,8 @@ export default function SignInPage() {
     if (error) {
       if (error.code === "validation_failed") {
         setStatusText("Invalid email format.");
+      } else if (error.code === "over_email_send_rate_limit") {
+        setStatusText("Please wait six seconds before trying again.");
       } else {
         setStatusText("Error sending email code.");
       }
@@ -49,6 +51,8 @@ export default function SignInPage() {
   async function startOAuthFlow() {
     if (isServerOn || isInitialized.current) return; // Check both server status and initialization
 
+    isInitialized.current = true; // Mark as initialized
+
     try {
       const startPort = await start({
         ports: [8443, 8444, 8445, 8446, 8447, 8448],
@@ -58,7 +62,6 @@ export default function SignInPage() {
       });
       setPort(startPort);
       setIsServerOn(true);
-      isInitialized.current = true; // Mark as initialized
 
       // Set up listeners for OAuth results
       await onUrl(async (url) => {
@@ -86,15 +89,9 @@ export default function SignInPage() {
                   data.user.email || "",
                   data.session.access_token
                 );
-                
-                // Initialize default settings for new users
-                await initializeDefaultSettings();
-              } else {
-                // Check if settings need to be initialized for existing users
-                // This ensures settings are initialized even for existing users
-                await initializeDefaultSettings();
               }
-              
+              await initializeDefaultSettings();
+
               setStatusText("Signing in...");
               stopOAuthServer();
               navigate("/");
@@ -120,10 +117,12 @@ export default function SignInPage() {
 
   useEffect(() => {
     if (!isInitialized.current) {
-      startOAuthFlow(); // Call the function directly
-      isInitialized.current = true; // Mark as initialized
+      (async () => {
+        await startOAuthFlow();
+        isInitialized.current = true;
+      })();
     }
-  }, []); // Empty dependency array to ensure it runs only once
+  }, []);
 
   useEffect(() => {
     const fetchAndSetEmail = async () => {
