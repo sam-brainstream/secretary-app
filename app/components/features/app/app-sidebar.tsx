@@ -77,11 +77,6 @@ export function AppSidebar() {
 
   const options = [
     {
-      icon: User,
-      tooltip: "Profile",
-      action: () => navigate("/profile"),
-    },
-    {
       icon: Settings,
       tooltip: "Settings",
       url: "settings",
