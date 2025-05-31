@@ -6,20 +6,14 @@ import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { useDialogStore } from "~/hooks/use-dialog";
 import { processRecordingUrls } from "~/lib/ffmpeg";
-import {
-  getRecordingUrls,
-  mute,
-  startRecording,
-  stopRecording,
-  unmute,
-  uploadAudio,
-} from "~/lib/ipc";
+import { getRecordingUrls, uploadAudio } from "~/lib/ipc";
 import { getPersistentValue, PersistentKeys } from "~/lib/persistent-storage";
 import { getUserUsage } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { ConfirmationDialog } from "../app/confirmation-dialog";
 import RecorderCircles from "./recorder-circles";
+import { useRecorderStore } from "~/hooks/use-recorder-store/use-recorder-store";
 
 type RecorderProps = {
   mode: "default" | "scribe";
@@ -33,13 +27,21 @@ type RecorderProps = {
  */
 export default function Recorder({ mode = "default" }: RecorderProps) {
   // State to track if recording is in progress
-  const [isRecording, setIsRecording] = useState(false);
+  const {
+    isRecording,
+    muted,
+    setIsRecording,
+    setHasRecorded,
+    hasRecorded,
+    stopRecording,
+    startRecording,
+    mute,
+    unmute,
+    discardRecording,
+  } = useRecorderStore();
 
   // Get the user ID from authentication context
   const { userId, accessToken } = useAuth();
-
-  // State to track if a recording has been made
-  const [hasRecorded, setHasRecorded] = useState(false);
 
   // Dialog store functions for opening and closing dialogs
   const openDialog = useDialogStore((state) => state.openDialog);
@@ -62,7 +64,7 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     refetchOnWindowFocus: false,
   });
 
-  const handleLimitCheck = async () => {
+  const handleLimitCheck = async (): Promise<boolean> => {
     const subscription = await getPersistentValue(
       PersistentKeys.SubscriptionPlan
     );
@@ -70,28 +72,9 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
       toast(
         "📢 You have reached your monthly limit. Please upgrade to continue."
       );
-      return;
+      return false;
     }
-  };
-
-  /**
-   * Handles the click event for pausing or resuming the recording.
-   * Toggles the recording state and updates the UI accordingly.
-   */
-  const handleClick = async () => {
-    await handleLimitCheck();
-    !hasRecorded && startRecording();
-    setHasRecorded(true);
-    setIsRecording(!isRecording);
-    isRecording
-      ? mute() // Pause recording
-      : unmute(); // Start recording
-  };
-
-  const handleStopRecording = () => {
-    setIsRecording(false);
-    setHasRecorded(true);
-    stopRecording();
+    return true;
   };
 
   /**
@@ -105,8 +88,7 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
    */
   const handleSubmit = async () => {
     if (isRecording) {
-      handleStopRecording(); // Stop the recording if it's currently in progress
-      unmute(); // unmute aggregate device after submit for clean up
+      stopRecording(); // Stop the recording if it's currently in progress
     }
     // Reset the recorded state to false as the submission process begins
     setHasRecorded(false);
@@ -158,9 +140,8 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
   const handleDiscard = () => {
     openDialog(
       () => {
+        discardRecording();
         closeDialog(); // Close the dialog
-        stopRecording();
-        setHasRecorded(false);
         toast("Recording discarded."); // Show discard message
       },
       () => {}
@@ -169,11 +150,7 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
 
   return (
     <div className="flex flex-col static flex items-center justify-center">
-      <RecorderCircles
-        onClick={handleClick}
-        mode={mode}
-        isRecording={isRecording}
-      />
+      <RecorderCircles mode={mode} />
       {/* TODO: figure out why audioUrl is not sourcing correctly here */}
       <div className="flex flex-row gap-4 pt-16">
         <Button

@@ -1,24 +1,62 @@
+import { set } from "lodash";
 import { Lock, Mic } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useRecorderStore } from "~/hooks/use-recorder-store/use-recorder-store";
 import { cn } from "~/lib/utils";
 
 type RecorderCircleProps = {
   mode?: "default" | "scribe";
   onClick?: () => void;
-  isRecording: boolean;
 };
 
 export default function RecorderCircles({
   mode,
-  isRecording,
-  onClick: handleClick,
+  onClick,
 }: RecorderCircleProps) {
+  const {
+    isRecording,
+    muted,
+    setIsRecording,
+    setHasRecorded,
+    hasRecorded,
+    stopRecording,
+    startRecording,
+    mute,
+    unmute,
+    discardRecording,
+  } = useRecorderStore();
+  const [blinking, setBlinking] = useState(false);
+
+  /**
+   * Handles the click event for pausing or resuming the recording.
+   * Toggles the recording state and updates the UI accordingly.
+   */
+  const handleClick = () => {
+    if (!hasRecorded) {
+      startRecording();
+      setBlinking(true);
+    } else {
+      if (muted) {
+        unmute();
+        setBlinking(true);
+      } else {
+        mute();
+        setBlinking(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!isRecording) {
+      setBlinking(false);
+    }
+  }, [isRecording]);
+
   return (
     <div className="relative top-1/2 rounded-full border border-2 border-secondary size-64 flex items-center justify-center">
-      {isRecording && (
+      {blinking && (
         <div className="absolute inset-0 rounded-full pointer-events-none animate-fade-in-recording">
-          {/* First pulse wave with smooth transition */}
           <div className="absolute inset-0 rounded-full border-8 border-orange-500/60 animate-circle-pulse pointer-events-none"></div>
-          {/* Second pulse wave with delay */}
           <div className="absolute inset-0 rounded-full border-2 border-orange-500/60 animate-circle-pulse pointer-events-none"></div>
         </div>
       )}
@@ -29,7 +67,7 @@ export default function RecorderCircles({
         >
           <div
             className={cn(
-              isRecording && "text-primary dark:text-red-500",
+              blinking && "text-primary dark:text-red-500",
               "transition transition-100"
             )}
           >

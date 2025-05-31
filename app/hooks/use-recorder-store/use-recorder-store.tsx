@@ -12,6 +12,8 @@ interface RecorderState {
   discardRecording: () => void;
   mute: () => void;
   unmute: () => void;
+  setIsRecording: (isRecording: boolean) => void;
+  setHasRecorded: (hasRecorded: boolean) => void;
   isRecording: boolean;
   hasRecorded: boolean;
   muted: boolean;
@@ -19,19 +21,19 @@ interface RecorderState {
 
 export const useRecorderStore = create<RecorderState>((set, get) => {
   return {
-    isRecording: get().isRecording,
-    hasRecorded: get().hasRecorded,
-    muted: get().muted,
+    isRecording: false,
+    hasRecorded: false,
+    muted: false,
     startRecording: () => {
       startRecordingIpc();
       set({ isRecording: true });
+      set({ hasRecorded: true });
       set({ muted: false });
     },
 
     stopRecording: () => {
       stopRecordingIpc();
       set({ isRecording: false });
-      set({ hasRecorded: true });
       set({ muted: false });
     },
 
@@ -43,6 +45,14 @@ export const useRecorderStore = create<RecorderState>((set, get) => {
     unmute: () => {
       unmuteIpc();
       set({ muted: false });
+    },
+
+    setIsRecording: (isRecording: boolean) => {
+      set({ isRecording });
+    },
+
+    setHasRecorded: (hasRecorded: boolean) => {
+      set({ hasRecorded });
     },
 
     discardRecording: () => {
