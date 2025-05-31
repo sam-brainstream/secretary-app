@@ -4,7 +4,7 @@ import {
   getPersistentValue,
   setPersistentValue,
   SettingsKeys,
-} from "~/lib/persistent-storage";
+} from "~/lib/tauri/persistent-storage";
 import { toast } from "sonner";
 
 export default function PrivacyTab() {
@@ -34,7 +34,8 @@ export default function PrivacyTab() {
         );
 
         if (usageData !== undefined) setWantsUsageData(usageData);
-        if (meetingRecording !== undefined) setWantsMeetingRecording(meetingRecording);
+        if (meetingRecording !== undefined)
+          setWantsMeetingRecording(meetingRecording);
       } catch (error) {
         console.error("Error loading privacy settings:", error);
       } finally {

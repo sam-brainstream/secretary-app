@@ -3,7 +3,7 @@ import {
   getPersistentValue,
   PersistentKeys,
   setPersistentValue,
-} from "./persistent-storage";
+} from "./tauri/persistent-storage";
 import { queryClient } from "./query-client";
 import {
   getAllUserNotes,

@@ -5,9 +5,12 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { useDialogStore } from "~/hooks/use-dialog";
-import { processRecordingUrls } from "~/lib/ffmpeg";
+import { processRecordingUrls } from "~/lib/tauri/ffmpeg";
 import { getRecordingUrls, uploadAudio } from "~/lib/ipc";
-import { getPersistentValue, PersistentKeys } from "~/lib/persistent-storage";
+import {
+  getPersistentValue,
+  PersistentKeys,
+} from "~/lib/tauri/persistent-storage";
 import { getUserUsage } from "~/services/backend/user-service";
 import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";

@@ -7,7 +7,7 @@ import {
   getPersistentValue,
   setPersistentValue,
   PersistentKeys,
-} from "~/lib/persistent-storage";
+} from "~/lib/tauri/persistent-storage";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 

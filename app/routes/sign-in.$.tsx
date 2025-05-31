@@ -12,7 +12,7 @@ import {
   PersistentKeys,
   setPersistentValue,
   initializeDefaultSettings,
-} from "~/lib/persistent-storage";
+} from "~/lib/tauri/persistent-storage";
 import { checkUserExists, createUser } from "~/services/backend/user-service";
 
 export default function SignInPage() {

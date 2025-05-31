@@ -4,7 +4,7 @@ import {
   getPersistentValue,
   setPersistentValue,
   SettingsKeys,
-} from "~/lib/persistent-storage";
+} from "~/lib/tauri/persistent-storage";
 import { toast } from "sonner";
 
 export default function NotificationsTab() {
@@ -41,8 +41,11 @@ export default function NotificationsTab() {
           setWantsProductUpdates(productUpdates);
 
         // Email notifications are loaded from persistent storage
-        const emailNotifications = await getPersistentValue(SettingsKeys.EmailNotifications);
-        if (emailNotifications !== undefined) setWantsEmailNotifications(emailNotifications);
+        const emailNotifications = await getPersistentValue(
+          SettingsKeys.EmailNotifications
+        );
+        if (emailNotifications !== undefined)
+          setWantsEmailNotifications(emailNotifications);
       } catch (error) {
         console.error("Error loading notification settings:", error);
       } finally {
