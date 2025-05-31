@@ -1,101 +1,55 @@
 import { create } from "zustand";
+import {
+  stopRecording as stopRecordingIpc,
+  startRecording as startRecordingIpc,
+  mute as muteIpc,
+  unmute as unmuteIpc,
+} from "~/lib/ipc";
 
 interface RecorderState {
-  isRecording: boolean;
-  isPaused: boolean;
-  audioUrl: string | null;
-  error: string | null;
   startRecording: () => void;
-  stopRecording: () => Promise<void>;
-  pauseRecording: () => void;
-  resumeRecording: () => void;
-  clearRecording: () => void;
+  stopRecording: () => void;
+  discardRecording: () => void;
+  mute: () => void;
+  unmute: () => void;
+  isRecording: boolean;
+  hasRecorded: boolean;
+  muted: boolean;
 }
 
 export const useRecorderStore = create<RecorderState>((set, get) => {
-  let mediaRecorder: MediaRecorder | null = null;
-  let chunks: Blob[] = [];
-
   return {
-    isRecording: false,
-    isPaused: false,
-    audioUrl: null,
-    error: null,
+    isRecording: get().isRecording,
+    hasRecorded: get().hasRecorded,
+    muted: get().muted,
     startRecording: () => {
-      if (get().isRecording) return;
-
-      set({ isRecording: true, error: null, audioUrl: null });
-      chunks = [];
-
-      navigator.mediaDevices
-        .getUserMedia({ audio: true })
-        .then((stream) => {
-          mediaRecorder = new MediaRecorder(stream);
-
-          mediaRecorder.ondataavailable = (event) => {
-            if (event.data.size > 0) {
-              chunks.push(event.data);
-            }
-          };
-
-          mediaRecorder.onstop = () => {
-            const audioBlob = new Blob(chunks, { type: "audio/webm" });
-            const url = URL.createObjectURL(audioBlob);
-            set({ isRecording: false, isPaused: false, audioUrl: url });
-          };
-
-          mediaRecorder.onerror = (event) => {
-            console.error(event);
-            set({ error: "An error occurred during recording." });
-          };
-
-          mediaRecorder.start();
-        })
-        .catch((err) => {
-          console.error(err);
-          set({ error: "Could not access the microphone." });
-        });
+      startRecordingIpc();
+      set({ isRecording: true });
+      set({ muted: false });
     },
+
     stopRecording: () => {
-      return new Promise<void>((resolve) => {
-        if (!get().isRecording || !mediaRecorder) {
-          resolve();
-          return;
-        }
-
-        mediaRecorder.onstop = () => {
-          const audioBlob = new Blob(chunks, { type: "audio/webm" });
-          const url = URL.createObjectURL(audioBlob);
-          set({ isRecording: false, isPaused: false, audioUrl: url });
-
-          // Stop all tracks to release the microphone and remove the icon
-          mediaRecorder?.stream.getTracks().forEach((track) => track.stop());
-
-          resolve();
-        };
-
-        mediaRecorder.stop();
-      });
+      stopRecordingIpc();
+      set({ isRecording: false });
+      set({ hasRecorded: true });
+      set({ muted: false });
     },
-    pauseRecording: () => {
-      if (get().isRecording && !get().isPaused && mediaRecorder) {
-        mediaRecorder.pause();
-        set({ isPaused: true });
-      }
+
+    mute: () => {
+      muteIpc();
+      set({ muted: true });
     },
-    resumeRecording: () => {
-      if (get().isRecording && get().isPaused && mediaRecorder) {
-        mediaRecorder.resume();
-        set({ isPaused: false });
-      }
+
+    unmute: () => {
+      unmuteIpc();
+      set({ muted: false });
     },
-    clearRecording: () => {
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        mediaRecorder.stop();
-      }
-      chunks = [];
-      set({ audioUrl: null, isRecording: false, isPaused: false });
-      mediaRecorder = null;
+
+    discardRecording: () => {
+      stopRecordingIpc();
+      set({ isRecording: false });
+      set({ hasRecorded: false });
+      set({ muted: false });
     },
   };
 });
