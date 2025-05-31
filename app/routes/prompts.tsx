@@ -1,4 +1,4 @@
-import { AppHeader } from "~/components/features/app/app-header";
+import { AppHeader } from "~/components/features/app/header/app-header";
 import PromptSelector from "~/components/features/prompts/prompt-selector";
 
 export default function NotesPage() {

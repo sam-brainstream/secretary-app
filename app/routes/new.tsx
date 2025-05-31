@@ -1,6 +1,6 @@
 import type { Route } from "./+types/home";
 
-import { AppHeader } from "~/components/features/app/app-header";
+import { AppHeader } from "~/components/features/app/header/app-header";
 import RecorderModeTabs from "~/components/features/recorder/recorder-mode-tabs";
 import { useNavigate } from "react-router";
 

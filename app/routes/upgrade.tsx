@@ -1,4 +1,4 @@
-import { AppHeader } from "~/components/features/app/app-header";
+import { AppHeader } from "~/components/features/app/header/app-header";
 import UpgradeCard from "~/components/features/upgrade/upgrade-card";
 
 export default function UpgradePage({}) {

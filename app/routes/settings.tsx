@@ -1,4 +1,4 @@
-import { AppHeader } from "~/components/features/app/app-header";
+import { AppHeader } from "~/components/features/app/header/app-header";
 import SettingsTabs from "~/components/features/settings/settings-tabs";
 
 export default function Settings() {

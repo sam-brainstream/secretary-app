@@ -1,4 +1,4 @@
-import { AppHeader } from "~/components/features/app/app-header";
+import { AppHeader } from "~/components/features/app/header/app-header";
 import VoiceNoteDetails from "~/components/features/voice-notes/details/voice-note-details";
 import { VoiceNoteList } from "~/components/features/voice-notes/voice-note-list";
 import {
