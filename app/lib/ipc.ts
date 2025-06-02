@@ -91,7 +91,7 @@ export async function uploadAudio(
   userId: string | undefined,
   token: string | undefined,
   noteId: string | undefined
-): Promise<void> {
+): Promise<string> {
   // const cleanPath = decodeURIComponent(filePath.split("file://")[1]);
   const uploadRoute = `${getBackendURL()}/audio/upload`;
   // const cleanPath =
@@ -102,7 +102,7 @@ export async function uploadAudio(
   - Token: ${token}
   - Note ID: ${noteId}
   - URL: ${uploadRoute}`);
-  await invoke("upload_audio", {
+  return invoke("upload_audio", {
     filePath: filePath,
     noteId: noteId || "",
     userId: userId || "",

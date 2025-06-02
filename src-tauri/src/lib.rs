@@ -95,7 +95,7 @@ async fn upload_audio(
     })
     .await
     .map_err(|e| format!("Task join error: {:?}", e))?;
-    result
+    result.into()
 }
 
 #[tauri::command(async)]

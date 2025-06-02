@@ -10,6 +10,9 @@ import {
 import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { useRecorder } from "./use-recorder";
+import type { UploadAudioResponse } from "~/types/audio-upload-types";
+import { VoiceNote } from "~/types/voice-note-types";
+import { setSymlink } from "~/lib/tauri/symlinks-storage";
 
 export function useUpload() {
   const navigate = useNavigate();
@@ -54,8 +57,22 @@ export function useUpload() {
 
       if (url && userId && accessToken) {
         setIsNoteLoading(true);
-        await uploadAudio(url, userId, accessToken, "");
-        console.log("Audio uploaded successfully");
+        await uploadAudio(url, userId, accessToken, "")
+          .then(async (result) => {
+            const parsedResult: UploadAudioResponse = JSON.parse(result);
+            console.log("Audio uploaded successfully", parsedResult);
+            if (parsedResult.success === true) {
+              console.log("GOOSE");
+              const newNote = VoiceNote.parse(parsedResult.data);
+              console.log(`Setting symlink for ${newNote.id} to ${url}`);
+              await setSymlink(newNote.id, url);
+            } else {
+              console.log("CHICKEN");
+            }
+          })
+          .catch((e) => {
+            console.error("Error in uploadAudio for audio upload", e);
+          });
       } else {
         console.error("Missing info: URL, userId, or accessToken");
       }

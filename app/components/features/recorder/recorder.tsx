@@ -17,6 +17,9 @@ import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { ConfirmationDialog } from "../app/confirmation-dialog";
 import RecorderCircles from "./recorder-circles";
 import { useRecorder } from "~/hooks/use-recorder";
+import { VoiceNote } from "~/types/voice-note-types";
+import { setSymlink } from "~/lib/tauri/symlinks-storage";
+import type { UploadAudioResponse } from "~/types/audio-upload-types";
 
 type RecorderProps = {
   mode: "default" | "scribe";
@@ -109,8 +112,17 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
 
         // Upload the audio using the provided URL, User ID, and Access Token
         uploadAudio(url, userId, accessToken, "")
-          .then(() => {
-            console.log("Audio uploaded successfully");
+          .then(async (result) => {
+            const parsedResult: UploadAudioResponse = JSON.parse(result);
+            console.log("Audio uploaded successfully", parsedResult);
+            if (parsedResult.success === true) {
+              console.log("GOOSE");
+              const newNote = VoiceNote.parse(parsedResult.data);
+              console.log(`Setting symlink for ${newNote.id} to ${url}`);
+              await setSymlink(newNote.id, url);
+            } else {
+              console.log("CHICKEN");
+            }
           })
           .catch((e) => {
             console.error("Error in uploadAudio for audio upload", e);

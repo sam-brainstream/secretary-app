@@ -33,6 +33,16 @@
       ]
     },
     {
+      "identifier": "shell:allow-spawn",
+      "allow": [
+        {
+          "name": "open",
+          "args": true,
+          "cmd": "open"
+        }
+      ]
+    },
+    {
       "identifier": "shell:allow-execute",
       "allow": [
         {
@@ -44,6 +54,11 @@
           "args": true,
           "name": "bin/ffprobe",
           "sidecar": true
+        },
+        {
+          "name": "open",
+          "args": true,
+          "cmd": "open"
         }
       ]
     },

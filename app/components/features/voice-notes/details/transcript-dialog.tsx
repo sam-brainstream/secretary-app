@@ -2,6 +2,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
@@ -30,14 +31,14 @@ export default function TranscriptDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange} modal={true}>
       <DialogContent className="sm:max-w-md max-h-[calc(100vh-10rem)] flex flex-col p-0">
         {/* Fixed Header */}
-        <div className="p-4 pb-0 sticky top-0 bg-white z-10 flex items-center justify-between">
+        <div className="p-4 pb-0 sticky top-0 z-10 flex items-center justify-start">
           <DialogHeader>
-            <DialogTitle>{voiceNote.title} Transcript</DialogTitle>
+            <DialogTitle>Transcript</DialogTitle>
           </DialogHeader>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                className="active:bg-neutral-200"
+                className="active:bg-neutral-200 mr-8 ml-1"
                 variant="ghost"
                 size="icon"
                 onClick={() =>
@@ -47,7 +48,7 @@ export default function TranscriptDialog({
                 <Copy className="h-4 w-4 text-neutral-500" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="left">Copy</TooltipContent>
+            <TooltipContent side="right">Copy</TooltipContent>
           </Tooltip>
         </div>
 
@@ -55,6 +56,7 @@ export default function TranscriptDialog({
         <div className="overflow-y-auto p-4 pt-0">
           <DialogDescription>{voiceNote.transcript}</DialogDescription>
         </div>
+        <DialogFooter className="rounded-none "></DialogFooter>
       </DialogContent>
     </Dialog>
   );
