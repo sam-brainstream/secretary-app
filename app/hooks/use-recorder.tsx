@@ -21,7 +21,7 @@ interface RecorderState {
   setDuration: (duration: number) => void;
 }
 
-export const useRecorderStore = create<RecorderState>((set, get) => {
+export const useRecorder = create<RecorderState>((set, get) => {
   let intervalId: NodeJS.Timeout | null = null;
 
   const updateDuration = () => {
@@ -33,7 +33,7 @@ export const useRecorderStore = create<RecorderState>((set, get) => {
 
   const startTimer = () => {
     if (intervalId) clearInterval(intervalId);
-    intervalId = setInterval(updateDuration, 1000);
+    intervalId = setInterval(updateDuration, 100);
   };
 
   const stopTimer = () => {

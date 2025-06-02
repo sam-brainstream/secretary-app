@@ -1,26 +1,22 @@
-import { useRecorderStore } from "~/hooks/use-recorder-store/use-recorder-store";
-import { useState, useEffect } from "react";
-import { Check, Mic, Send, StopCircle, Trash2 } from "lucide-react";
+import { Check, Mic, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
+import { useRecorder } from "~/hooks/use-recorder";
 import HeaderRecorderTimer from "./header-recorder-timer";
+import { useUpload } from "~/hooks/use-upload";
 
 export default function HeaderRecorder() {
   const {
     isRecording,
     muted,
     startRecording,
-    stopRecording,
-    duration,
     discardRecording,
     unmute,
     mute,
     hasRecorded,
-  } = useRecorderStore();
+  } = useRecorder();
+
+  const { handleSubmit } = useUpload();
 
   const [blinking, setBlinking] = useState(isRecording || !muted);
 
@@ -49,7 +45,12 @@ export default function HeaderRecorder() {
     return (
       <div className="flex items-center items-center justify-center align-middle ">
         <HeaderRecorderTimer className="ml-2" />
-        <Button variant={"ghost"} size={"icon"} className="group">
+        <Button
+          variant={"ghost"}
+          size={"icon"}
+          className="group"
+          onClick={handleSubmit}
+        >
           <Check className="size-4 transition-colors duration-100 group-hover:text-green-500" />
         </Button>
         <Button

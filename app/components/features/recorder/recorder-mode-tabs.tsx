@@ -3,13 +3,13 @@ import { useState } from "react";
 import Recorder from "./recorder";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useDialogStore } from "~/hooks/use-dialog";
-import { useRecorderStore } from "~/hooks/use-recorder-store/use-recorder-store";
+import { useRecorder } from "~/hooks/use-recorder";
 import { supabase } from "~/lib/auth/supabaseClient";
 
 type RecorderModeTabsProps = {};
 
 export default function RecorderModeTabs({}: RecorderModeTabsProps) {
-  const { isRecording, clearRecording, stopRecording } = useRecorderStore();
+  const { isRecording, clearRecording, stopRecording } = useRecorder();
   const [tab, setTab] = useState("record");
   const openDialog = useDialogStore((state) => state.openDialog);
   const closeDialog = useDialogStore((state) => state.closeDialog);

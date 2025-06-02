@@ -16,7 +16,7 @@ import { useAuth } from "~/stores/use-auth";
 import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
 import { ConfirmationDialog } from "../app/confirmation-dialog";
 import RecorderCircles from "./recorder-circles";
-import { useRecorderStore } from "~/hooks/use-recorder-store/use-recorder-store";
+import { useRecorder } from "~/hooks/use-recorder";
 
 type RecorderProps = {
   mode: "default" | "scribe";
@@ -41,7 +41,7 @@ export default function Recorder({ mode = "default" }: RecorderProps) {
     mute,
     unmute,
     discardRecording,
-  } = useRecorderStore();
+  } = useRecorder();
 
   // Get the user ID from authentication context
   const { userId, accessToken } = useAuth();

@@ -1,7 +1,7 @@
 import { set } from "lodash";
 import { Lock, Mic } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useRecorderStore } from "~/hooks/use-recorder-store/use-recorder-store";
+import { useRecorder } from "~/hooks/use-recorder";
 import { cn } from "~/lib/utils";
 
 type RecorderCircleProps = {
@@ -24,7 +24,7 @@ export default function RecorderCircles({
     mute,
     unmute,
     discardRecording,
-  } = useRecorderStore();
+  } = useRecorder();
   const [blinking, setBlinking] = useState(false);
 
   /**
