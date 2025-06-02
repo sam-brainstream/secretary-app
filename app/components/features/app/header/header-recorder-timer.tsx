@@ -7,8 +7,9 @@ export default function HeaderRecorderTimer(
 ) {
   const { duration } = useRecorder();
 
-  const seconds = String(Math.floor((duration % 60) / 10)).padStart(2, "0");
-  const minutes = String(Math.floor(duration / 60)).padStart(2, "0");
+  const totalSeconds = Math.floor(duration / 1000);
+  const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
 
   return (
     <div

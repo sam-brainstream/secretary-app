@@ -17,21 +17,23 @@ interface RecorderState {
   isRecording: boolean;
   hasRecorded: boolean;
   muted: boolean;
-  duration: number;
+  duration: number; // in milliseconds
   setDuration: (duration: number) => void;
 }
 
 export const useRecorder = create<RecorderState>((set, get) => {
   let intervalId: NodeJS.Timeout | null = null;
+  let startTimestamp: number | null = null;
 
   const updateDuration = () => {
-    const state = get();
-    if (state.isRecording && !state.muted) {
-      set({ duration: state.duration + 1 });
+    const now = Date.now();
+    if (get().isRecording && !get().muted && startTimestamp != null) {
+      set({ duration: now - startTimestamp });
     }
   };
 
   const startTimer = () => {
+    startTimestamp = Date.now();
     if (intervalId) clearInterval(intervalId);
     intervalId = setInterval(updateDuration, 100);
   };
@@ -41,6 +43,7 @@ export const useRecorder = create<RecorderState>((set, get) => {
       clearInterval(intervalId);
       intervalId = null;
     }
+    startTimestamp = null;
   };
 
   return {
@@ -48,55 +51,45 @@ export const useRecorder = create<RecorderState>((set, get) => {
     hasRecorded: false,
     muted: false,
     duration: 0,
+
     startRecording: () => {
+      unmuteIpc();
       startRecordingIpc();
-      set({ isRecording: true });
-      set({ hasRecorded: true });
-      set({ muted: false });
-      set({ duration: 0 });
+      set({ isRecording: true, hasRecorded: true, muted: false, duration: 0 });
       startTimer();
     },
 
     stopRecording: () => {
       stopRecordingIpc();
-      set({ isRecording: false });
-      set({ muted: false });
-      set({ hasRecorded: false });
+      set({ isRecording: false, muted: false, hasRecorded: false });
       stopTimer();
-      // Duration will remain at its current value until reset
     },
 
     mute: () => {
       muteIpc();
       set({ muted: true });
-      // Timer continues running but duration won't increment while muted
     },
 
     unmute: () => {
       unmuteIpc();
       set({ muted: false });
-      // Duration will start incrementing again
     },
 
-    setIsRecording: (isRecording: boolean) => {
-      set({ isRecording });
-    },
+    setIsRecording: (isRecording: boolean) => set({ isRecording }),
 
-    setHasRecorded: (hasRecorded: boolean) => {
-      set({ hasRecorded });
-    },
+    setHasRecorded: (hasRecorded: boolean) => set({ hasRecorded }),
 
     discardRecording: () => {
       stopRecordingIpc();
-      set({ isRecording: false });
-      set({ hasRecorded: false });
-      set({ muted: false });
-      set({ duration: 0 });
+      set({
+        isRecording: false,
+        hasRecorded: false,
+        muted: false,
+        duration: 0,
+      });
       stopTimer();
     },
 
-    setDuration: (duration: number) => {
-      set({ duration });
-    },
+    setDuration: (duration: number) => set({ duration }),
   };
 });

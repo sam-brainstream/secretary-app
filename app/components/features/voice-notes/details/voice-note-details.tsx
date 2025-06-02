@@ -49,7 +49,7 @@ export default function VoiceNoteDetails({}: VoiceNoteDetailsProps) {
   }
 
   return (
-    <div className="flex flex-col overflow-y-scroll h-full">
+    <div className="flex flex-col h-full">
       <VoiceNoteHeader handleSave={handleTitleSave} />
       <ActionAccordionList
         actionResults={voiceNote.action_results}

@@ -7,7 +7,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 
-import * as Sentry from "@sentry/browser";
+// import * as Sentry from "@sentry/browser";
 
 import { useEffect } from "react";
 import type { Route } from "./+types/root";
@@ -16,7 +16,7 @@ import { AppSidebar } from "./components/features/app/app-sidebar";
 import Providers from "./components/features/providers";
 import { Toaster } from "./components/ui/sonner";
 import { supabase } from "./lib/auth/supabaseClient";
-import { defaultOptions } from "tauri-plugin-sentry-api";
+// import { defaultOptions } from "tauri-plugin-sentry-api";
 
 // Sentry.init({
 //   ...defaultOptions,
@@ -74,7 +74,7 @@ export default function App({}: Route.ComponentProps) {
   });
 
   return (
-    <div className="flex w-screen">
+    <div className="flex w-screen overflow-y-hidden">
       <AppSidebar />
       <div className="flex-grow">
         <Outlet />

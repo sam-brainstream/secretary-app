@@ -11,12 +11,12 @@ export default function NotesPage() {
   return (
     <div>
       <AppHeader>Manage Notes</AppHeader>
-      <ResizablePanelGroup direction="horizontal" className="overflow-y-none">
-        <ResizablePanel defaultSize={1} className="h-screen p-4">
+      <ResizablePanelGroup direction="horizontal" className="overflow-y-hidden">
+        <ResizablePanel defaultSize={1} className="h-[calc(100vh-4rem)] p-4">
           <VoiceNoteList />
         </ResizablePanel>
         <ResizableHandle />
-        <ResizablePanel defaultSize={1} className="h-screen p-4">
+        <ResizablePanel defaultSize={1} className="h-[calc(100vh-4rem)] p-4">
           <VoiceNoteDetails />
         </ResizablePanel>
       </ResizablePanelGroup>

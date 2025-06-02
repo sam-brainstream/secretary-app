@@ -70,7 +70,7 @@ export default function SmartActionResultContent({
   );
 
   return (
-    <div className={cn("ml-5 max-h-96 overflow-y-scroll")}>
+    <div className={cn("ml-5 overflow-y-scroll")}>
       {/* Inject custom styles into the component */}
       <div
         dangerouslySetInnerHTML={{ __html: styles }}
