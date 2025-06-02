@@ -17,33 +17,31 @@ interface RecorderState {
   isRecording: boolean;
   hasRecorded: boolean;
   muted: boolean;
-  duration: number; // in milliseconds
+  duration: number;
   setDuration: (duration: number) => void;
 }
 
 export const useRecorder = create<RecorderState>((set, get) => {
   let intervalId: NodeJS.Timeout | null = null;
-  let startTimestamp: number | null = null;
+  let accumulatedDuration = 0; // running total of unmuted time
+  let lastUnmutedStart: number | null = null;
 
   const updateDuration = () => {
-    const now = Date.now();
-    if (get().isRecording && !get().muted && startTimestamp != null) {
-      set({ duration: now - startTimestamp });
+    if (get().isRecording && !get().muted && lastUnmutedStart != null) {
+      const now = Date.now();
+      const newDuration = accumulatedDuration + (now - lastUnmutedStart);
+      set({ duration: newDuration });
     }
   };
 
   const startTimer = () => {
-    startTimestamp = Date.now();
     if (intervalId) clearInterval(intervalId);
     intervalId = setInterval(updateDuration, 100);
   };
 
   const stopTimer = () => {
-    if (intervalId) {
-      clearInterval(intervalId);
-      intervalId = null;
-    }
-    startTimestamp = null;
+    if (intervalId) clearInterval(intervalId);
+    intervalId = null;
   };
 
   return {
@@ -55,32 +53,52 @@ export const useRecorder = create<RecorderState>((set, get) => {
     startRecording: () => {
       unmuteIpc();
       startRecordingIpc();
-      set({ isRecording: true, hasRecorded: true, muted: false, duration: 0 });
+      accumulatedDuration = 0;
+      lastUnmutedStart = Date.now();
+      set({
+        isRecording: true,
+        hasRecorded: true,
+        muted: false,
+        duration: 0,
+      });
       startTimer();
     },
 
     stopRecording: () => {
       stopRecordingIpc();
-      set({ isRecording: false, muted: false, hasRecorded: false });
+      if (lastUnmutedStart) {
+        accumulatedDuration += Date.now() - lastUnmutedStart;
+      }
+      lastUnmutedStart = null;
+      set({
+        isRecording: false,
+        muted: false,
+        hasRecorded: false,
+        duration: accumulatedDuration,
+      });
       stopTimer();
     },
 
     mute: () => {
       muteIpc();
+      const now = Date.now();
+      if (lastUnmutedStart) {
+        accumulatedDuration += now - lastUnmutedStart;
+      }
+      lastUnmutedStart = null;
       set({ muted: true });
     },
 
     unmute: () => {
       unmuteIpc();
+      lastUnmutedStart = Date.now();
       set({ muted: false });
     },
 
-    setIsRecording: (isRecording: boolean) => set({ isRecording }),
-
-    setHasRecorded: (hasRecorded: boolean) => set({ hasRecorded }),
-
     discardRecording: () => {
       stopRecordingIpc();
+      accumulatedDuration = 0;
+      lastUnmutedStart = null;
       set({
         isRecording: false,
         hasRecorded: false,
@@ -89,6 +107,10 @@ export const useRecorder = create<RecorderState>((set, get) => {
       });
       stopTimer();
     },
+
+    setIsRecording: (isRecording: boolean) => set({ isRecording }),
+
+    setHasRecorded: (hasRecorded: boolean) => set({ hasRecorded }),
 
     setDuration: (duration: number) => set({ duration }),
   };

@@ -245,10 +245,8 @@ export default function ActionItemsTable({
   return (
     <div
       className={cn(
-        "border bg-white",
-        compact
-          ? "border-0 rounded-md shadow-sm"
-          : "border-b-0 border-l-0 border-r-0",
+        "bg-white",
+        compact ? "rounded-md shadow-sm" : "",
         className
       )}
     >

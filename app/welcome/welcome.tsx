@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import logo from "public/logo.webp";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { AppHeader } from "~/components/features/app/header/app-header";
 import DashboardStatistics from "~/components/features/dashboard/dashboard-statistics";
 import UpdateDialog from "~/components/features/welcome/update-dialog";
 import { Button } from "~/components/ui/button";
@@ -28,20 +29,20 @@ export function Welcome() {
   };
 
   const checkForUpdates = async () => {
+    console.log("Checking for updates...");
     const update = await check();
     // if there's an update and we aren't in local development
-    if (update && env.VITE_BUILD_ENV !== "local") {
+    if (update) {
       console.log(
-        `found update ${update.version} from ${update.date} with notes ${update.body}`
+        `Found update ${update.version} from ${update.date} with notes ${update.body}`
       );
       setUpdateAvailable(true);
     }
   };
 
   useEffect(() => {
-    if (localStorage.getItem("finishedLoading") === "true") {
-      return;
-    }
+    console.log("Loading...");
+
     const init = async () => {
       if (isSignedIn) {
         setLoading(true);
