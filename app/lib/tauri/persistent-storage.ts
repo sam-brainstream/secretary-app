@@ -38,7 +38,7 @@ export async function setPersistentValue(
  */
 export async function initializeDefaultSettings(): Promise<void> {
   const store = await load("settings.json", { autoSave: false });
-  
+
   // Default settings
   const defaultSettings = {
     [SettingsKeys.EmailNotifications]: true,
@@ -47,7 +47,7 @@ export async function initializeDefaultSettings(): Promise<void> {
     [SettingsKeys.ProductUpdates]: false,
     [SettingsKeys.CollectUsageData]: false,
   };
-  
+
   // Only set values that don't already exist
   for (const [key, defaultValue] of Object.entries(defaultSettings)) {
     const existingValue = await store.get(key);
@@ -55,6 +55,6 @@ export async function initializeDefaultSettings(): Promise<void> {
       await store.set(key, { value: defaultValue });
     }
   }
-  
+
   await store.save();
 }
