@@ -38,7 +38,7 @@ const ClearPromptsButton: React.FC<ClearPromptsButtonProps> = ({
     >
       <div className="flex flex-row items-center justify-center ">
         <Trash className="w-4 mx-1" />
-        Clear Selected Prompts
+        Clear All
       </div>
     </Badge>
   );

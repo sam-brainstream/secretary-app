@@ -31,7 +31,7 @@ export function PromptList({
 }: PromptListProps) {
   return (
     <div className="w-full md:w-2/3 space-y-2">
-      <h3 className="text-lg font-semibold mb-2">Available Prompts</h3>
+      <h3 className="text-lg font-semibold mb-2">Available Agents</h3>
       <ScrollArea className="h-[400px] rounded-md border p-4 overflow-scroll-x">
         {prompts.map((action) => (
           <div key={action.name}>
