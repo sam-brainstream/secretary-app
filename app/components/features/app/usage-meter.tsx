@@ -26,6 +26,7 @@ export default function UsageMeter() {
   const limit = 300;
   const usageInMinutes = Math.floor(data ? data / 60 : 0);
   const percentage = (usageInMinutes / 300) * 100;
+  const minutesLeft = limit - usageInMinutes < 0 ? 0 : limit - usageInMinutes;
 
   console.log("usage in minutes:", usageInMinutes);
 
@@ -36,9 +37,7 @@ export default function UsageMeter() {
           className="flex flex-col gap-2 hover:bg-secondary p-2 rounded-lg select-none cursor-pointer"
           onClick={handleNavigate}
         >
-          <div className="text-sm">
-            {limit - usageInMinutes} minutes remaining
-          </div>
+          <div className="text-sm">{minutesLeft} minutes remaining</div>
           <div>
             <Progress value={percentage} />
           </div>
