@@ -2,7 +2,7 @@ import { useRecorder } from "~/hooks/use-recorder";
 import React from "react";
 import { cn } from "~/lib/utils";
 
-export default function HeaderRecorderTimer(
+export default function AppRecorderTimer(
   props: React.HTMLAttributes<HTMLDivElement>
 ) {
   const { duration } = useRecorder();

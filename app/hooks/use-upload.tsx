@@ -48,6 +48,7 @@ export function useUpload() {
 
     const allowed = await handleLimitCheck();
     if (!allowed) return;
+    setIsNoteLoading(true);
 
     try {
       const urls = await getRecordingUrls();
@@ -56,18 +57,14 @@ export function useUpload() {
       console.log("URL for upload:", url);
 
       if (url && userId && accessToken) {
-        setIsNoteLoading(true);
         await uploadAudio(url, userId, accessToken, "")
           .then(async (result) => {
             const parsedResult: UploadAudioResponse = JSON.parse(result);
             console.log("Audio uploaded successfully", parsedResult);
             if (parsedResult.success === true) {
-              console.log("GOOSE");
               const newNote = VoiceNote.parse(parsedResult.data);
               console.log(`Setting symlink for ${newNote.id} to ${url}`);
               await setSymlink(newNote.id, url);
-            } else {
-              console.log("CHICKEN");
             }
           })
           .catch((e) => {

@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { create } from "zustand";
 import {
   stopRecording as stopRecordingIpc,
@@ -5,6 +7,13 @@ import {
   mute as muteIpc,
   unmute as unmuteIpc,
 } from "~/lib/ipc";
+import {
+  getPersistentValue,
+  PersistentKeys,
+} from "~/lib/tauri/persistent-storage";
+import { getUserUsage } from "~/services/backend/user-service";
+import { useAuth } from "~/stores/use-auth";
+import { queryClient } from "~/lib/query-client";
 
 interface RecorderState {
   startRecording: () => void;
@@ -44,13 +53,30 @@ export const useRecorder = create<RecorderState>((set, get) => {
     intervalId = null;
   };
 
+  // todo: this handleLimitCheck is not robust enough. doesn't check the server.
+  const handleLimitCheck = async (): Promise<boolean> => {
+    const data = queryClient.getQueryData<number>(["userUsage"]);
+    const subscription = await getPersistentValue(
+      PersistentKeys.SubscriptionPlan
+    );
+    if (data && data / 60 >= 300 && subscription !== "EXECUTIVE") {
+      toast(
+        "📢 You have reached your monthly limit. Please upgrade to continue."
+      );
+      return false;
+    }
+    return true;
+  };
+
   return {
     isRecording: false,
     hasRecorded: false,
     muted: false,
     duration: 0,
 
-    startRecording: () => {
+    startRecording: async () => {
+      const allowed = await handleLimitCheck();
+      if (!allowed) return;
       unmuteIpc();
       startRecordingIpc();
       accumulatedDuration = 0;

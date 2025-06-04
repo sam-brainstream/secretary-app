@@ -1,16 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import env from "env";
 import {
-  LayoutDashboard,
+  Grid2x2,
   ListTodo,
   LogOut,
+  Mic,
   NotebookText,
   Pencil,
   PlusCircle,
   Settings,
-  User,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
+import { Separator } from "~/components/ui/separator";
 import {
   Tooltip,
   TooltipContent,
@@ -31,19 +31,21 @@ import {
 } from "../../ui/sidebar";
 import PremiumMeter from "./premium-meter";
 import UsageMeter from "./usage-meter";
+import logo from "public/logo.webp";
+import AppRecorder from "./recorder/app-recorder";
 
 // Menu items.
 const items = [
-  {
-    title: "Dashboard",
-    url: "/",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "New",
-    url: "new",
-    icon: PlusCircle,
-  },
+  // {
+  //   title: "Dashboard",
+  //   url: "/",
+  //   icon: Grid2x2,
+  // },
+  // {
+  //   title: "New",
+  //   url: "new",
+  //   icon: PlusCircle,
+  // },
   {
     title: "Notes",
     url: "notes",
@@ -55,7 +57,7 @@ const items = [
     icon: ListTodo,
   },
   {
-    title: "Prompts",
+    title: "Agents",
     url: "prompts",
     icon: Pencil,
   },
@@ -97,24 +99,29 @@ export function AppSidebar() {
     <Sidebar className="z-50">
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>
-            {/* <img className="w-5 h-5 mr-2" src={logo} /> */}
-            Secretary{" "}
-            {env.VITE_BUILD_ENV === "local" && (
-              <>
-                {" "}
-                <div className="font-bold ml-1 text-[10px]">Localhost </div>
-              </>
-            )}
+          <SidebarGroupLabel className="text-md font-medium text-neutral-800 mb-2">
+            <img className="size-9 mr-1 -ml-2" src={logo} />
+            <div className="flex flex-col">
+              <div>Secretary</div>
+              {/* {env.VITE_BUILD_ENV === "local" && (
+                <div className="font-bold text-[10px]">Localhost </div>
+              )} */}
+            </div>
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
+              <SidebarMenuItem key="recorder">
+                <AppRecorder />
+                <div className="w-[95%] flex items-center justify-center mt-2 ml-1">
+                  <Separator className="w-full" />
+                </div>
+              </SidebarMenuItem>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <Link to={item.url} className="select-none">
                       <item.icon />
-                      <span>{item.title}</span>
+                      <span className="font-normal">{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
