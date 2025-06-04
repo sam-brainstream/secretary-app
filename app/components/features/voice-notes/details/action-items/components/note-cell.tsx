@@ -24,25 +24,14 @@ export function NoteCell({
 }: NoteCellProps) {
   return (
     <TableCell
-      className="p-2 w-[80px] cursor-pointer"
+      className={cn(
+        "p-2 w-[80px] cursor-pointer",
+        !isCompleted && "cursor-pointer hover:text-blue-600 hover:underline",
+        isCompleted && "text-gray-500"
+      )}
       onClick={() => !isCompleted && onNoteClick()}
     >
-      <div
-        className={cn(
-          "flex items-center justify-center",
-          !isCompleted &&
-            "cursor-pointer hover:text-blue-600  transition-colors",
-          isCompleted && "text-gray-500"
-        )}
-      >
-        {voiceNoteTitle}
-        <ExternalLink
-          className={cn(
-            "size-4 ml-1",
-            !isCompleted ? "text-blue-500" : "text-gray-400"
-          )}
-        />
-      </div>
+      <div className={cn("flex px-2")}>{voiceNoteTitle}</div>
     </TableCell>
   );
 }
