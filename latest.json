@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0",
-  "notes": "Fixed some shit",
-  "pub_date": "2025-05-29T12:00:00Z",
+  "version": "0.4.1",
+  "notes": "fixed infinite bug",
+  "pub_date": "2025-06-03T12:00:00Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSSlpvY2xSREVSRVF6N2pQOXJ4UU1KK2VNdG5SUVJwZ1p3N3hJVkRkbSttLytXaXBOcENIT3RzeUZsTWR5VjY3VlZpU0x3UGNTd0FqT1ZUWnRod002UXF2TnErVHZvK2dJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzQ4ODY2NjE3CWZpbGU6U2VjcmV0YXJ5LmFwcC50YXIuZ3oKNEk5aUNVd1g1QU5FMVFCSEhla0FUZG5aWmZQMCtiNTNOendJR1BZQWh6N3RVQ29nYzFPNHpUVngwQjc0TDloS3lQeVFDbHNOSmpRakZ6NnlScjZjRGc9PQo=",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSSlpvY2xSREVSRVFEY1hud3RLMTlOSWoxbVRVcTA5Qzc5UUZTNmc2RFdhOGd1YjVYdC9HQ3NqTm00cGd0MXpNWWd0cTVUNkt5VUF2ZVIzbi9scGh5ZmNicUVPS2RyUkFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzQ4OTk2MDg4CWZpbGU6U2VjcmV0YXJ5LmFwcC50YXIuZ3oKdmxVZE5UYWtacml0RjBsWXV4WlhWdVg2NXA1dHlLcURhOG9SUkFQTmg0ZjQ1QUh1SE9jdHBPSENRS05VanFtRW1hYkJ5NWt4SDVwVE5BK2FWdEh1QXc9PQo=",
       "url": "https://firebasestorage.googleapis.com/v0/b/brainstream-main.firebasestorage.app/o/Secretary.app.tar.gz?alt=media"
     }
   }
