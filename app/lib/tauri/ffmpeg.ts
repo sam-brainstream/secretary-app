@@ -1,5 +1,3 @@
-// ffmpeg -i stream0.wav -filter:a "asetrate=48000/1.056,aresample=48000" fixed_stream0.wav
-
 import { Command, type ChildProcess } from "@tauri-apps/plugin-shell";
 import { remove, BaseDirectory, exists, mkdir } from "@tauri-apps/plugin-fs";
 import type { RecordingUrlsType } from "~/types/ipc-types";
@@ -12,7 +10,7 @@ import { invoke } from "@tauri-apps/api/core";
  *
  * @param {string} sourceFilePath - The path to the source audio file.
  * @param {string} destinationFilePath - The path where the resampled audio file will be saved.
- * @param {number} sourceSampleRate - The sample rate of the source audio file.
+ * @param {number} targetSampleRate - The target sample rate for the resampled audio file.
  * @returns {Promise<ChildProcess<string>>} A promise that resolves to the child process output of the ffmpeg command.
  */
 export async function resampleAudioFile(
@@ -20,7 +18,6 @@ export async function resampleAudioFile(
   destinationFilePath: string,
   targetSampleRate: number
 ): Promise<ChildProcess<string>> {
-  const sourceSampleRate = await getSampleRate(sourceFilePath);
   const aSetRate = `asetrate=${targetSampleRate},aresample=${targetSampleRate}`;
 
   const ffmpegCommand = await Command.sidecar("bin/ffmpeg", [
@@ -36,7 +33,6 @@ export async function resampleAudioFile(
   return output;
 }
 
-// ffmpeg -i ~/Documents/audio_1.caf -i ~/Documents/audio_2.caf -filter_complex "amix=inputs=2:duration=longest:dropout_transition=3" ~/Documents/mixed_audio.caf
 /**
  * Mixes two audio files into one using FFmpeg.
  *
@@ -64,21 +60,23 @@ export async function mixAudioFiles(
 }
 
 /**
- * Converts a .caf audio file into a .ogg format using FFmpeg.
+ * Converts a .caf or .wav audio file into a .ogg format using FFmpeg.
  *
- * @param {string} sourceFilePath - The path to the source .caf audio file.
- * @param {string} destinationFilePath - The path where the converted .ogg file will be saved.
+ * @param {string} sourceFilePath - The path to the source audio file.
+ * @param {string} destinationFilePath - The path where the converted audio file will be saved.
+ * @param {number} sampleRate - The target sample rate for the converted audio file (default is 48000).
  * @returns {Promise<ChildProcess<string>>} A promise that resolves to the child process output of the ffmpeg command.
  */
-export async function convertCafToOgg(
+export async function convertToOgg(
   sourceFilePath: string,
-  destinationFilePath: string
+  destinationFilePath: string,
+  sampleRate: number = 48000
 ): Promise<ChildProcess<string>> {
   const ffmpegCommand = await Command.sidecar("bin/ffmpeg", [
     "-i",
     sourceFilePath,
     "-ar",
-    "48000",
+    `${sampleRate}`,
     "-c:a",
     "libvorbis",
     destinationFilePath,
@@ -138,13 +136,8 @@ export async function getSampleRate(filePath: string): Promise<number> {
 /**
  * Processes the recording URLs by mixing, normalizing, and converting the audio files.
  *
- * This function takes a RecordingUrlsType object containing two audio file URLs,
- * mixes them into a single audio file, normalizes the volume of the mixed audio,
- * and then converts the normalized audio into the .ogg format. The final .ogg file
- * path is returned.
- *
- * @param {RecordingUrlsType} recordingUrls - An object containing the URLs of the system and microphone audio files.
- * @returns {Promise<string>} A promise that resolves to the path of the final .ogg file.
+ * @param {RecordingUrlsType} recordingUrls - The recording URLs to process.
+ * @returns {Promise<string>} A promise that resolves to the path of the processed audio file.
  */
 export async function processRecordingUrls(
   recordingUrls: RecordingUrlsType
@@ -165,39 +158,34 @@ export async function processRecordingUrls(
     });
   }
 
-  // Define temporary file paths
   const mixedFilePath = `${dirPath}/mixed_output.wav`;
   const normalizedFilePath = `${dirPath}/normalized_output.wav`;
   const finalOggFilePath = `${dirPath}/Recording-${Date.now()}.ogg`;
-  let resampledSystemFilePath = `${dirPath}/resampled_output.wav`;
+  const resampledSystemFilePath = `${dirPath}/resampled_output.wav`;
 
-  // Step 0: Remix the audio if the sample rates are mismatched.
   const systemSampleRate = await getSampleRate(recordingUrls.systemUrl);
   const micSampleRate = await getSampleRate(recordingUrls.micUrl);
 
   let didResample = false;
-  if (micSampleRate != 48000) {
-    // re sample if there is a discrepancy in mic and system audio
+  if (micSampleRate !== 48000) {
     await resampleAudioFile(
       recordingUrls.systemUrl,
-      `${dirPath}/resampled_output.wav`,
+      resampledSystemFilePath,
       micSampleRate
     );
     didResample = true;
   }
 
-  // Step 1: Mix the audio files
   await mixAudioFiles(
     didResample ? resampledSystemFilePath : recordingUrls.systemUrl,
     recordingUrls.micUrl,
     mixedFilePath
   );
 
-  // Step 2: Normalize the volume of the mixed audio
   await normalizeAudioVolume(mixedFilePath, normalizedFilePath);
 
-  // Step 3: Convert the normalized audio to .ogg format
-  await convertCafToOgg(normalizedFilePath, finalOggFilePath);
+  // Convert to 16kHz for size efficiency
+  await convertToOgg(normalizedFilePath, finalOggFilePath, 16000);
 
   await remove(`com.secretary.dev/mixed_output.wav`, {
     baseDir: BaseDirectory.Temp,
@@ -212,8 +200,6 @@ export async function processRecordingUrls(
       baseDir: BaseDirectory.Temp,
     });
   }
-  // todo: eventually, the final recording should not be stored in temp.
 
-  // Return the final .ogg file path
   return finalOggFilePath;
 }
