@@ -26,7 +26,7 @@ export function DueDateCell({
   compact = false,
 }: DueDateCellProps) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
-
+  console.log(dueDate);
   return (
     <TableCell className={cn(compact ? "p-2" : "p-3")}>
       <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
@@ -41,9 +41,11 @@ export function DueDateCell({
           >
             <CalendarIcon className="size-4 flex-shrink-0" />
             <span className="truncate">
-              {dueDate && !isNaN(dueDate.getTime())
+              {dueDate &&
+              !isNaN(dueDate.getTime()) &&
+              dueDate.getFullYear() > 2000
                 ? formatDateToDayMonth(dueDate)
-                : "Set due date"}
+                : ""}
             </span>
           </div>
         </PopoverTrigger>
