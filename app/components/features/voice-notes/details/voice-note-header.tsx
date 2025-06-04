@@ -8,12 +8,7 @@ interface VoiceNoteHeaderProps {
 }
 
 export default function VoiceNoteHeader({ handleSave }: VoiceNoteHeaderProps) {
-  const [isAboutExpanded, setIsAboutExpanded] = useState(false);
   const { voiceNote } = useVoiceNoteStore();
-
-  const toggleAbout = () => {
-    setIsAboutExpanded(!isAboutExpanded);
-  };
 
   if (!voiceNote) {
     return null;
@@ -26,6 +21,12 @@ export default function VoiceNoteHeader({ handleSave }: VoiceNoteHeaderProps) {
       </EditableTitle>
 
       <VoiceNoteHeaderControls voiceNote={voiceNote} />
+      <div
+        id="voice-note-about-section"
+        className={`ml-1 mt-2 mb-4 text-sm text-neutral-800 p-4 shadow-xs rounded-lg border border-neutral-100`}
+      >
+        {voiceNote.about}
+      </div>
     </header>
   );
 }

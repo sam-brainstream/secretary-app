@@ -82,27 +82,6 @@ export const VoiceNoteHeaderControls = ({ voiceNote }: Props) => {
           </Button>
         </div>
       </div>
-      <div
-        id="voice-note-about-section"
-        className={`ml-1 mt-2 text-sm text-neutral-800 p-4 shadow-xs rounded-lg border border-neutral-100 overflow-hidden transition-[max-height] duration-250 ease-in-out ${
-          isAboutExpanded ? "max-h-96" : "max-h-16"
-        }`}
-      >
-        {voiceNote.about}
-      </div>
-      <Button
-        variant="ghost"
-        className="w-full text-center justify-center items-center flex cursor-pointer"
-        onClick={toggleAbout}
-        aria-expanded={isAboutExpanded}
-        aria-controls="voice-note-about-section"
-      >
-        <ChevronDown
-          className={`size-5 text-neutral-500 my-1 transition-transform duration-300 ${
-            isAboutExpanded ? "rotate-180" : ""
-          }`}
-        />
-      </Button>
     </div>
   );
 };
