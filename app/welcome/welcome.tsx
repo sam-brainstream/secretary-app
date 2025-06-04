@@ -1,16 +1,14 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { check } from "@tauri-apps/plugin-updater";
-import env from "env";
 import { Loader2 } from "lucide-react";
 import logo from "public/logo.webp";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { AppHeader } from "~/components/features/app/header/app-header";
 import DashboardStatistics from "~/components/features/dashboard/dashboard-statistics";
 import UpdateDialog from "~/components/features/welcome/update-dialog";
 import { Button } from "~/components/ui/button";
 import { supabase } from "~/lib/auth/supabaseClient";
-import { preloadAllData, spawnAllSidecars } from "~/lib/boot";
+import { preloadAllData } from "~/lib/boot";
 import { getEnvironment } from "~/lib/dev";
 import { unmute } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
@@ -59,7 +57,7 @@ export function Welcome() {
       }
 
       if (getEnvironment() === "prod") {
-        spawnAllSidecars();
+        // spawnAllSidecars();
       }
 
       checkForUpdates();
@@ -113,7 +111,7 @@ export function Welcome() {
             </div>
           )}
         </div>
-        {isSignedIn && <DashboardStatistics />}
+        {/* {isSignedIn && <DashboardStatistics />} */}
       </div>
     </main>
   );

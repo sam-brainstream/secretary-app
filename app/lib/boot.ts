@@ -1,37 +1,17 @@
 import { getUserActionItems } from "~/services/backend/action-item-service";
+import { getAllSmartActions } from "~/services/backend/smart-action-service";
+import {
+  getAllUserNotes,
+  getUserPromptIds,
+  getUserSubscriptionPlan,
+  getUserUsage,
+} from "~/services/backend/user-service";
+import { queryClient } from "./query-client";
 import {
   getPersistentValue,
   PersistentKeys,
   setPersistentValue,
 } from "./tauri/persistent-storage";
-import { queryClient } from "./query-client";
-import {
-  getAllUserNotes,
-  getUserPromptIds,
-  getUserUsage,
-  getUserSubscriptionPlan,
-} from "~/services/backend/user-service";
-import { getAllSmartActions } from "~/services/backend/smart-action-service";
-import { Command } from "@tauri-apps/plugin-shell";
-
-const binaries = ["ffmpeg", "ffprobe", "wiretap"];
-
-export const spawnSidecar = (binaryName: string) => {
-  Command.sidecar(`bin/${binaryName}`)
-    .spawn()
-    .then(() => {
-      console.log(`${binaryName} spawned.`);
-    })
-    .catch((error) => {
-      console.error(`Failed to start ${binaryName}:`, error);
-    });
-};
-
-export const spawnAllSidecars = () => {
-  binaries.forEach((binary) => {
-    spawnSidecar(binary);
-  });
-};
 
 export const prefetchNotes = async (userId: string, accessToken: string) => {
   const data = await queryClient.prefetchInfiniteQuery({

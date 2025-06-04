@@ -4,6 +4,7 @@ use std::io::{Error as StdError, Read, Write};
 use std::os::unix::net::UnixStream;
 use tauri::Error as TauriError;
 
+use tauri_plugin_shell::process::CommandEvent;
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_sentry::sentry;
 use tauri_plugin_shell::ShellExt;
@@ -287,31 +288,78 @@ pub fn run() {
     ));
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_sentry::init(&client))
-        .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_store::Builder::new().build())
-        .plugin(tauri_plugin_shell::init())
-        .plugin(tauri_plugin_oauth::init())
-        .setup(|app| {
-            if cfg!(debug_assertions) {
-                app.handle().plugin(
-                    tauri_plugin_log::Builder::default()
-                        .level(log::LevelFilter::Info)
-                        .build(),
-                )?;
-            }
+    .plugin(tauri_plugin_process::init())
+    .plugin(tauri_plugin_updater::Builder::new().build())
+    .plugin(tauri_plugin_sentry::init(&client))
+    .plugin(tauri_plugin_fs::init())
+    .plugin(tauri_plugin_store::Builder::new().build())
+    .plugin(tauri_plugin_shell::init())
+    .plugin(tauri_plugin_oauth::init())
+    .setup(|app| {
+        if cfg!(debug_assertions) {
+            app.handle().plugin(
+                tauri_plugin_log::Builder::default()
+                    .level(log::LevelFilter::Info)
+                    .build(),
+            )?;
+        }
 
-            let tap_car_enabled = false;
-            if tap_car_enabled {
-                let test = app.shell().sidecar("audiotapmanager").unwrap();
-                let (mut _rx, mut _child) = test.spawn()?;
-            }
+        let binaries: [&'static str; 3] = ["ffmpeg", "ffprobe", "wiretap"];
 
-            Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![
+        let build_env = String::from("local");
+        let tap_car_enabled: bool = build_env != String::from("local");
+        println!("Build env: {}, tap_car_enabled: {}", build_env, tap_car_enabled);
+        if tap_car_enabled {
+            for binary in binaries {
+                let sidecar = app.shell().sidecar(binary).unwrap();
+                let (mut rx, mut _child) = sidecar.spawn()?;
+                println!("\t * Spawned {}", binary);
+
+                // Clone binary for use in async block
+                let binary = binary.to_string();
+
+                // Read output lines (spawned on a new thread to avoid blocking)
+                tauri::async_runtime::spawn(async move {
+                    while let Some(event) = rx.recv().await {
+                        match event {
+                            CommandEvent::Stdout(line) => {
+                                match String::from_utf8(line) {
+                                    Ok(text) => {
+                                        println!("[{} stdout]: {}", binary, text.trim_end());
+                                    }
+                                    Err(e) => {
+                                        eprintln!("[{} decode error]: {}", binary, e);
+                                    }
+                                }
+                            }
+                            CommandEvent::Stderr(line) => {
+                                match String::from_utf8(line) {
+                                    Ok(text) => {
+                                        println!("[{} stderr]: {}", binary, text.trim_end());
+                                    }
+                                    Err(e) => {
+                                        eprintln!("[{} decode error]: {}", binary, e);
+                                    }
+                                }
+                            }
+                            CommandEvent::Error(err) => {
+                                eprintln!("[{} error]: {}", binary, err);
+                            }
+                            CommandEvent::Terminated(exit_status) => {
+                                println!("[{} exited]: {:?}", binary, exit_status);
+                            }
+                            _ => {}
+                        }
+                    }
+                });
+            }
+            tap_all();
+            unmute();
+        }
+
+        Ok(())
+    })
+    .invoke_handler(tauri::generate_handler![
             add_pid,
             remove_pid,
             start_loopback,
