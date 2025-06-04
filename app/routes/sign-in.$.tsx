@@ -174,9 +174,9 @@ export default function SignInPage() {
           <Button
             className="font-semibold py-2 rounded-md transition duration-300"
             onClick={handleOtpLogin}
+            disabled={statusText == "..."}
           >
             <Mail />
-
             {statusText}
           </Button>
         </div>
