@@ -94,6 +94,7 @@ checksum = "dcfed56ad506cb2c684a14971b8861fdc3baaaae314b9e5f9bb532cbe3ba7a4f"
 name = "app"
 version = "0.1.0"
 dependencies = [
+ "cidre",
  "log",
  "reqwest",
  "serde",
@@ -480,6 +481,21 @@ dependencies = [
  "serde",
  "windows-link",
 ]
+
+[[package]]
+name = "cidre"
+version = "0.7.0"
+source = "git+https://github.com/yury/cidre?rev=20e1acb782309b1436b5779f2c17cbe3e2a5f0f2#20e1acb782309b1436b5779f2c17cbe3e2a5f0f2"
+dependencies = [
+ "cidre-macros",
+ "parking_lot",
+ "tokio",
+]
+
+[[package]]
+name = "cidre-macros"
+version = "0.1.0"
+source = "git+https://github.com/yury/cidre?rev=20e1acb782309b1436b5779f2c17cbe3e2a5f0f2#20e1acb782309b1436b5779f2c17cbe3e2a5f0f2"
 
 [[package]]
 name = "combine"
