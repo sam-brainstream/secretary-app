@@ -111,7 +111,7 @@ export function Welcome() {
             </div>
           )}
         </div>
-        {/* {isSignedIn && <DashboardStatistics />} */}
+        {isSignedIn && <DashboardStatistics />}
       </div>
     </main>
   );
