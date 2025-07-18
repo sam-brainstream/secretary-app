@@ -8,6 +8,23 @@ use tauri::{AppHandle, Emitter};
 use tauri_plugin_sentry::sentry;
 use tauri_plugin_shell::process::CommandEvent;
 use tauri_plugin_shell::ShellExt;
+use wiretap::AdaptiveAudioEngine;
+
+#[tauri::command(async)]
+async fn test() {
+    let mut engine = AdaptiveAudioEngine::new();
+    let mut transcript_rx = engine
+        .take_transcript_rx()
+        .expect("Failed to take transcript receiver");
+
+    tokio::spawn(async move {
+        while let Some(transcript) = transcript_rx.recv().await {
+            println!("📝 Transcript: {}", transcript);
+        }
+    });
+
+    let _ = engine.start().await;
+}
 
 fn report_error(error: &str) {
     sentry::capture_message(error, sentry::Level::Error);
@@ -376,6 +393,7 @@ pub fn run() {
             get_recording_urls,
             mute,
             unmute,
+            // live_transcription::start_live_transcription
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
