@@ -1,4 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
+import { invoke } from "@tauri-apps/api/core";
 import { check } from "@tauri-apps/plugin-updater";
 import { Loader2 } from "lucide-react";
 import logo from "public/logo.webp";
@@ -12,6 +13,9 @@ import { preloadAllData } from "~/lib/boot";
 import { getEnvironment } from "~/lib/dev";
 import { unmute } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
+import { listen } from '@tauri-apps/api/event';
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+
 
 export function Welcome() {
   const navigate = useNavigate();
@@ -20,6 +24,12 @@ export function Welcome() {
   const [loading, setLoading] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [version, setVersion] = useState("");
+
+  const appWebview = getCurrentWebviewWindow();
+
+  appWebview.listen<string>('live-transcription', (event) => {
+    console.log("Received live transcription:", event.payload);
+  });
 
   const setCurrentVersion = async () => {
     const version = await getVersion();
@@ -84,6 +94,9 @@ export function Welcome() {
         <header className="flex flex-col items-center gap-9">
           <div className="w-[200px] max-w-[100vw] p-4">
             <div className="w-full flex flex-row items-center justify-center">
+              <Button onClick={async () => invoke("start_transcription_stream")} variant="default">
+                <span className="text-sm">Start Server</span>
+              </Button>
               <img
                 src={logo}
                 alt="Secretary"
@@ -111,7 +124,7 @@ export function Welcome() {
             </div>
           )}
         </div>
-        {isSignedIn && <DashboardStatistics />}
+        {/* {isSignedIn && <DashboardStatistics />} */}
       </div>
     </main>
   );
