@@ -9,8 +9,6 @@ use tauri::{AppHandle, Emitter};
 use tauri_plugin_sentry::sentry;
 use tauri_plugin_shell::process::CommandEvent;
 use tauri_plugin_shell::ShellExt;
-use tokio::sync::oneshot;
-use wiretap::AdaptiveAudioEngine;
 mod live_transcription;
 
 fn report_error(error: &str) {
