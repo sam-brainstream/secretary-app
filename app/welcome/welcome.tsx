@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import logo from "public/logo.webp";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import DashboardStatistics from "~/components/features/dashboard/dashboard-statistics";
 import UpdateDialog from "~/components/features/welcome/update-dialog";
 import { Button } from "~/components/ui/button";
 import { supabase } from "~/lib/auth/supabaseClient";
@@ -95,9 +96,9 @@ export function Welcome() {
         <header className="flex flex-col items-center gap-9">
           <div className="w-[200px] max-w-[100vw] p-4">
             <div className="w-full flex flex-row items-center justify-center">
-              <Button onClick={async () => invoke("start_transcription_stream", {url: transcriptionUrl, accessToken})} variant="default">
+              {/* <Button onClick={async () => invoke("start_transcription_stream", {url: transcriptionUrl, accessToken})} variant="default">
                 <span className="text-sm">Start Server</span>
-              </Button>
+              </Button> */}
               <img
                 src={logo}
                 alt="Secretary"
@@ -125,7 +126,7 @@ export function Welcome() {
             </div>
           )}
         </div>
-        {/* {isSignedIn && <DashboardStatistics />} */}
+        {isSignedIn && <DashboardStatistics />}
       </div>
     </main>
   );
