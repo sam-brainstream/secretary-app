@@ -9,18 +9,22 @@ pub struct TranscriptionState {
 }
 
 #[tauri::command(async)]
-pub async fn start_transcription_stream(app: AppHandle) -> Result<(), String> {
+pub async fn start_transcription_stream(
+    app: AppHandle,
+    url: &str,
+    access_token: &str,
+) -> Result<(), String> {
     // Create a oneshot channel to get the transcript receiver
     let (setup_tx, setup_rx) = oneshot::channel();
-
+    let ws_url = url.to_string();
+    let ws_access_token = access_token.to_string();
     // Spawn on a dedicated thread that will own the engine for its entire lifetime
     std::thread::spawn(move || {
         // Create a new runtime for this thread
         let rt = tokio::runtime::Runtime::new().unwrap();
 
         rt.block_on(async move {
-            let url = String::from("ws://localhost:8000/audio/stream");
-            let mut engine = AdaptiveAudioEngine::new(&url);
+            let mut engine = AdaptiveAudioEngine::new(&ws_url, &ws_access_token);
 
             // Take the transcript receiver before starting the engine
             let transcript_rx = engine
@@ -45,6 +49,22 @@ pub async fn start_transcription_stream(app: AppHandle) -> Result<(), String> {
             }
         });
     });
+    // Wait for the transcript receiver to be set up
+    if let Ok(mut transcript_rx) = setup_rx.await {
+        // Spawn a task to handle incoming transcripts
+        tokio::spawn(async move {
+            while let Some(transcript) = transcript_rx.recv().await {
+                println!("📝 Received transcript: {}", transcript);
+
+                // Optionally emit to the frontend
+                if let Err(e) = app.emit("transcript-received", &transcript) {
+                    eprintln!("Failed to emit transcript: {}", e);
+                }
+            }
+            println!("🔚 Transcript receiver closed");
+        });
+    }
+
     Ok(())
 }
 
