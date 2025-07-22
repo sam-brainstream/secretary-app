@@ -26,3 +26,13 @@ export function getBackendURL() {
     );
   }
 }
+
+export function getWebsocketURL() {
+  if (env.VITE_BUILD_ENV === "local" || env.VITE_BUILD_ENV === "prod") {
+    return env.VITE_WEBSOCKET_URL;
+  } else {
+    throw new Error(
+      "Websocket URL is undefined in getWebsocketURL: VITE_BUILD_ENV is not set to a recognized environment of either 'local' or 'prod'"
+    );
+  }
+}

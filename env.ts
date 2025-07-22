@@ -23,6 +23,10 @@ const schema = z.object({
   VITE_API_URL: z
     .string()
     .default(getEnvVar("VITE_API_URL", "http://localhost:8000")),
+  
+  VITE_WEBSOCKET_URL: z
+    .string()
+    .default(getEnvVar("VITE_WEBSOCKET_URL", "ws://localhost:8000/audio/stream")),
 
   // Supabase
   VITE_SUPABASE_ANON_KEY: z
