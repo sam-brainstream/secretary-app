@@ -11,9 +11,8 @@ import { Button } from "~/components/ui/button";
 import { supabase } from "~/lib/auth/supabaseClient";
 import { preloadAllData } from "~/lib/boot";
 import { getEnvironment, getWebsocketURL } from "~/lib/dev";
-import { unmute } from "~/lib/ipc";
+import { startLiveTranscription, unmute } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
-
 
 export function Welcome() {
   const navigate = useNavigate();
@@ -78,13 +77,25 @@ export function Welcome() {
       </main>
     );
   }
+  const transcriptionUrl = `${getWebsocketURL()}/audio/stream`;
 
   return (
     <main className="flex items-center justify-center pt-8 pb-4">
       <UpdateDialog updateAvailable={updateAvailable} />
+
       <div className="flex-1 flex flex-col items-center min-h-0">
         <header className="flex flex-col items-center gap-9">
           <div className="w-[200px] max-w-[100vw] p-4">
+            <Button
+              onClick={async () =>
+                await startLiveTranscription({
+                  url: transcriptionUrl,
+                  accessToken,
+                })
+              }
+            >
+              Start Live Transcription
+            </Button>
             <div className="w-full flex flex-row items-center justify-center">
               <img
                 src={logo}
