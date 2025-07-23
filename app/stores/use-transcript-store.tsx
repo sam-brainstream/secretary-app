@@ -1,66 +1,40 @@
-import { create } from 'zustand'
-import { listen, type UnlistenFn } from '@tauri-apps/api/event'
-import { z } from 'zod'
-import { LiveTranscriptionResult, TranscriptionResult } from '../types/transcription-types'
-import { v4 as uuidv4 } from 'uuid'
+import { create } from "zustand";
+import { z } from "zod";
+import {
+  TranscriptionResult,
+  LiveTranscriptionResult,
+} from "../types/transcription-types";
+import { v4 as uuidv4 } from "uuid";
 
-type TranscriptionResult = z.infer<typeof TranscriptionResult>
+type TranscriptionResult = z.infer<typeof TranscriptionResult>;
 
 interface TranscriptStore {
-  transcripts: TranscriptionResult[]
-  isListening: boolean
-  unlisten: UnlistenFn | null
-  startListening: () => Promise<void>
-  stopListening: () => void
-  clearTranscripts: () => void
+  transcripts: TranscriptionResult[];
+  addTranscript: (transcript: z.infer<typeof LiveTranscriptionResult>) => void;
+  clearTranscripts: () => void;
 }
 
 const useTranscriptStore = create<TranscriptStore>((set, get) => ({
   transcripts: [] as z.infer<typeof TranscriptionResult>[],
-  isListening: false,
-  unlisten: null,
 
-  startListening: async () => {
-    if (get().isListening) return
+  addTranscript: (transcript) => {
+    set((state) => {
+      const newTranscript: TranscriptionResult = {
+        ...transcript,
+        id: uuidv4(),
+        timestamp: new Date().toISOString(),
+      };
 
-    const unlisten = await listen('transcript-event', (event) => {
-      // Validate with zod before using the payload
-      const parseResult = LiveTranscriptionResult.safeParse(event.payload)
-      if (!parseResult.success) return
+      const newTranscripts = [...state.transcripts, newTranscript];
 
-      const transcript = parseResult.data
-
-      set(state => {
-          const newTranscripts = [
-              ...state.transcripts,
-              {
-                  id: uuidv4(),
-                  timestamp: new Date().toISOString(),
-                  ...transcript,
-              } as TranscriptionResult,
-          ]
-
-          // Sliding window to prevent memory bloat
-          return {
-              transcripts: newTranscripts.slice(-1000),
-              isListening: true,
-          }
-      })
-    })
-
-    // Store unlisten function for cleanup
-    set({ unlisten, isListening: true })
-  },
-
-  stopListening: () => {
-    const { unlisten } = get()
-    if (unlisten) {
-      unlisten()
-      set({ unlisten: null, isListening: false })
-    }
+      // Sliding window to prevent memory bloat
+      return {
+        transcripts: newTranscripts.slice(-1000),
+      };
+    });
   },
 
   clearTranscripts: () => set({ transcripts: [] }),
-}))
+}));
 
-export default useTranscriptStore
+export default useTranscriptStore;
