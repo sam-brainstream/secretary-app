@@ -7,13 +7,12 @@ import { Button } from "~/components/ui/button";
 import { getWebsocketURL } from "~/lib/dev";
 import { startLiveTranscription } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
+import useTranscriptStore from "~/stores/use-transcript-store";
 import type { LiveTranscriptionResult } from "~/types/transcription-types";
 
 export default function TranscriptionTest() {
   const { accessToken } = useAuth();
-  const [lines, setLines] = useState<z.infer<typeof LiveTranscriptionResult>[]>(
-    []
-  );
+  const { transcripts: lines, clearTranscripts } = useTranscriptStore();
   const [isConnected, setIsConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const appWebview = getCurrentWebviewWindow();
@@ -30,7 +29,6 @@ export default function TranscriptionTest() {
             channel: transcriptionData.channel,
             final: transcriptionData.final,
           };
-          setLines((prevLines) => [...prevLines, ltResult]);
           setIsConnected(true);
         } catch (error) {
           console.error("Error parsing transcription data:", error);
@@ -59,7 +57,7 @@ export default function TranscriptionTest() {
   };
 
   const handleClearTranscription = () => {
-    setLines([]);
+    clearTranscripts();
   };
 
   const transcriptionUrl = `${getWebsocketURL()}/audio/stream`;
