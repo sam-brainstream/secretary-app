@@ -1,8 +1,12 @@
 import { z } from "zod";
 
-
 export const LiveTranscriptionResult = z.object({
   text: z.string(),
   channel: z.literal(["microphone", "system"]),
   final: z.boolean(),
 });
+
+export const TranscriptionResult = LiveTranscriptionResult.extend({
+  id: z.string(),
+  timestamp: z.string(),
+})
