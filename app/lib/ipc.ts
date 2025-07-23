@@ -78,6 +78,10 @@ export async function unmute() {
   invoke("unmute");
 }
 
+export async function startLiveTranscription({url, accessToken}: {url: string, accessToken: string | undefined}) {
+  await invoke("start_transcription_stream", { url, accessToken });
+}
+
 /**
  * Uploads an audio file to the server.
  *
