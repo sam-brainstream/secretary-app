@@ -16,6 +16,10 @@ import { AppSidebar } from "./components/features/app/app-sidebar";
 import Providers from "./components/features/providers";
 import { Toaster } from "./components/ui/sonner";
 import { supabase } from "./lib/auth/supabaseClient";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
+import type z from "zod";
+import type { LiveTranscriptionResult } from "./types/transcription-types";
+import useTranscriptStore from "./stores/use-transcript-store";
 // import { defaultOptions } from "tauri-plugin-sentry-api";
 
 // Sentry.init({
@@ -65,6 +69,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({}: Route.ComponentProps) {
+  const { transcripts, addTranscript } = useTranscriptStore();
+
   useEffect(() => {
     const intervalId = setInterval(() => {
       supabase.auth.refreshSession();
@@ -72,6 +78,35 @@ export default function App({}: Route.ComponentProps) {
 
     return () => clearInterval(intervalId);
   });
+
+  const appWebView = getCurrentWebview();
+
+  useEffect(() => {
+    if (appWebView) {
+      const unlisten = appWebView.listen<string>(
+        "transcript-received",
+        (event) => {
+          const rawData = event.payload;
+          try {
+            const transcriptionData = JSON.parse(rawData);
+            const ltResult: z.infer<typeof LiveTranscriptionResult> = {
+              text: transcriptionData.text,
+              channel: transcriptionData.channel,
+              final: transcriptionData.final,
+            };
+            addTranscript(ltResult);
+            console.log("All transcript results:", transcripts);
+          } catch (error) {
+            console.error("Error parsing transcription data:", error);
+          }
+        }
+      );
+
+      return () => {
+        unlisten.then((unlistenFn) => unlistenFn());
+      };
+    }
+  }, [appWebView]);
 
   return (
     <div className="flex w-screen overflow-y-hidden">
