@@ -1,14 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  Grid2x2,
   ListTodo,
   LogOut,
-  Mic,
   NotebookText,
+  NotepadText,
   Pencil,
-  PlusCircle,
-  Settings,
+  Settings
 } from "lucide-react";
+import logo from "public/logo.webp";
 import { Link, useNavigate } from "react-router";
 import { Separator } from "~/components/ui/separator";
 import {
@@ -30,9 +29,8 @@ import {
   SidebarMenuItem,
 } from "../../ui/sidebar";
 import PremiumMeter from "./premium-meter";
-import UsageMeter from "./usage-meter";
-import logo from "public/logo.webp";
 import AppRecorder from "./recorder/app-recorder";
+import UsageMeter from "./usage-meter";
 
 // Menu items.
 const items = [
@@ -60,6 +58,11 @@ const items = [
     title: "Agents",
     url: "prompts",
     icon: Pencil,
+  },
+  {
+    title: "Test",
+    url: "transcription-test",
+    icon: NotepadText,
   },
 ];
 

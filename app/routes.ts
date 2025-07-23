@@ -16,5 +16,6 @@ export default [
     route("upgrade", "./routes/upgrade.tsx"),
     route("upgrade-splash", "./routes/upgrade-splash.tsx"),
     route("settings", "./routes/settings.tsx"),
+    route("transcription-test", "./routes/transcription-test.tsx"),
   ]),
 ] satisfies RouteConfig;
