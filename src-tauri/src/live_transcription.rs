@@ -104,15 +104,75 @@ pub async fn start_transcription_stream(
 pub async fn stop_transcription_stream(
     state: State<'_, Mutex<TranscriptionState>>,
 ) -> Result<(), String> {
-    let mut state_guard = state.lock().await;
+    println!("🔍 Starting stop_transcription_stream function");
 
-    if let Some(shutdown_tx) = state_guard.shutdown_tx.take() {
-        if let Err(_) = shutdown_tx.send(()) {
-            return Err("Failed to send shutdown signal".to_string());
+    // Add a timeout to prevent hanging
+    let timeout_duration = tokio::time::Duration::from_secs(10);
+
+    tokio::time::timeout(timeout_duration, async {
+        let (shutdown_tx, engine_handle) = {
+            let mut state_guard = state.lock().await;
+            println!("🔍 State lock acquired successfully");
+            (
+                state_guard.shutdown_tx.take(),
+                state_guard.engine_handle.take(),
+            )
+        };
+
+        if let Some(shutdown_tx) = shutdown_tx {
+            info!("🔍 Shutdown channel found, proceeding with shutdown");
+
+            // Send shutdown signal with error handling
+            if shutdown_tx.send(()).is_err() {
+                warn!(
+                    "🔍 Shutdown signal receiver already dropped - engine may have already stopped"
+                );
+            } else {
+                info!("✅ Transcription stop signal sent");
+            }
+
+            // Give the engine some time to shut down gracefully before attempting to join
+            tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
+
+            // Wait for engine thread with proper error handling and timeout
+            if let Some(handle) = engine_handle {
+                println!("🔍 Engine handle found, waiting for thread to complete");
+
+                // Use a background task to join the thread without blocking the async runtime
+                let (join_tx, join_rx) = tokio::sync::oneshot::channel();
+
+                std::thread::spawn(move || {
+                    println!("🔍 Background thread spawned to join engine thread");
+                    let result = handle.join();
+                    let _ = join_tx.send(result);
+                });
+
+                // Wait for the join to complete with timeout
+                let join_timeout = tokio::time::Duration::from_secs(5);
+                match tokio::time::timeout(join_timeout, join_rx).await {
+                    Ok(Ok(Ok(()))) => {
+                        info!("✅ Engine thread joined successfully");
+                    }
+                    Ok(Ok(Err(_))) => {
+                        warn!("⚠️ Engine thread panicked, but cleanup completed");
+                    }
+                    Ok(Err(_)) => {
+                        warn!("⚠️ Join channel was dropped, engine thread may have completed");
+                    }
+                    Err(_) => {
+                        warn!(
+                            "⚠️ Timeout waiting for engine thread to complete - continuing anyway"
+                        );
+                    }
+                }
+            }
+
+            Ok(())
+        } else {
+            warn!("🔍 No shutdown channel found - transcription not running");
+            Err("No transcription running".to_string())
         }
-        println!("✅ Transcription stop signal sent");
-        Ok(())
-    } else {
-        Err("No transcription running".to_string())
-    }
+    })
+    .await
+    .map_err(|_| "Timeout stopping transcription".to_string())?
 }
