@@ -1,15 +1,15 @@
+use log::{debug, error, info, warn};
 use std::sync::Arc;
 use tauri::State;
 use tauri::{AppHandle, Emitter};
-use tauri::{Builder, Manager};
 use tokio::sync::{oneshot, Mutex};
 use wiretap::AdaptiveAudioEngine;
 
 // Global state to manage the engine
 #[derive(Default)]
 pub struct TranscriptionState {
-    pub engine: Option<AdaptiveAudioEngine>,
     pub shutdown_tx: Option<oneshot::Sender<()>>,
+    pub engine_handle: Option<std::thread::JoinHandle<()>>, // Add this to track the engine thread
 }
 
 #[tauri::command(async)]
@@ -19,14 +19,16 @@ pub async fn start_transcription_stream(
     url: &str,
     access_token: &str,
 ) -> Result<(), String> {
+    // Check if already running
+    {
+        let state_guard = state.lock().await;
+        if state_guard.shutdown_tx.is_some() {
+            return Err("Transcription already running".to_string());
+        }
+    }
+
     // Create shutdown channel
     let (shutdown_tx, shutdown_rx) = oneshot::channel();
-
-    // Store shutdown sender in state
-    {
-        let mut state_guard = state.lock().await;
-        state_guard.shutdown_tx = Some(shutdown_tx);
-    }
 
     // Create a oneshot channel to get the transcript receiver
     let (setup_tx, setup_rx) = oneshot::channel();
@@ -34,7 +36,7 @@ pub async fn start_transcription_stream(
     let ws_access_token = access_token.to_string();
 
     // Spawn on a dedicated thread that will own the engine for its entire lifetime
-    std::thread::spawn(move || {
+    let engine_handle = std::thread::spawn(move || {
         let rt = tokio::runtime::Runtime::new().unwrap();
 
         rt.block_on(async move {
@@ -48,13 +50,13 @@ pub async fn start_transcription_stream(
 
             if let Err(e) = engine.start().await {
                 eprintln!("Engine start error: {}", e);
+                return;
             }
 
             // Use tokio::select! to wait for shutdown signal
             tokio::select! {
                 _ = shutdown_rx => {
                     println!("🔚 Received shutdown signal");
-                    engine.stop().await;
                 }
                 _ = async {
                     loop {
@@ -67,8 +69,19 @@ pub async fn start_transcription_stream(
                     println!("🔚 Engine shutting down naturally");
                 }
             }
+
+            // Properly stop the engine before dropping
+            engine.stop().await;
+            println!("🔚 Engine stopped and cleaned up");
         });
     });
+
+    // Store both shutdown sender and engine handle in state
+    {
+        let mut state_guard = state.lock().await;
+        state_guard.shutdown_tx = Some(shutdown_tx);
+        state_guard.engine_handle = Some(engine_handle);
+    }
 
     // Wait for the transcript receiver to be set up
     if let Ok(mut transcript_rx) = setup_rx.await {
@@ -89,7 +102,7 @@ pub async fn start_transcription_stream(
 
 #[tauri::command(async)]
 pub async fn stop_transcription_stream(
-    state: State<'_, Mutex<TranscriptionState>>, // Remove Arc wrapper
+    state: State<'_, Mutex<TranscriptionState>>,
 ) -> Result<(), String> {
     let mut state_guard = state.lock().await;
 
