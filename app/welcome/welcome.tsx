@@ -96,6 +96,12 @@ export function Welcome() {
             >
               Start Live Transcription
             </Button>
+            <Button
+              onClick={async () => await invoke("stop_transcription_stream")}
+              variant="destructive"
+            >
+              Stop Live Transcription
+            </Button>
             <div className="w-full flex flex-row items-center justify-center">
               <img
                 src={logo}

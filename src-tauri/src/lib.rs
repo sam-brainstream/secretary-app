@@ -4,11 +4,13 @@ use std::io::{Error as StdError, Read, Write};
 use std::os::unix::net::UnixStream;
 use tauri::Error as TauriError;
 
-use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter};
+use tauri::{Builder, Manager};
 use tauri_plugin_sentry::sentry;
 use tauri_plugin_shell::process::CommandEvent;
 use tauri_plugin_shell::ShellExt;
+use tokio::sync::Mutex;
+
 mod live_transcription;
 
 fn report_error(error: &str) {
@@ -297,6 +299,8 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_oauth::init())
         .setup(|app| {
+            app.manage(Mutex::new(live_transcription::TranscriptionState::default()));
+            println!("Transcription State Initialized!");
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()
@@ -379,7 +383,7 @@ pub fn run() {
             mute,
             unmute,
             live_transcription::start_transcription_stream,
-            // live_transcription::start_live_transcription
+            live_transcription::stop_transcription_stream
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
