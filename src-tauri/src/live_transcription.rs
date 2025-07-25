@@ -1,5 +1,5 @@
 use log::{debug, error, info, warn};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::State;
 use tauri::{AppHandle, Emitter};
 use tokio::sync::{oneshot, Mutex};
@@ -9,7 +9,7 @@ use wiretap::AdaptiveAudioEngine;
 #[derive(Default)]
 pub struct TranscriptionState {
     pub shutdown_tx: Option<oneshot::Sender<()>>,
-    pub engine_handle: Option<std::thread::JoinHandle<()>>, // Add this to track the engine thread
+    pub engine_handle: Option<std::thread::JoinHandle<()>>,
 }
 
 #[tauri::command(async)]
@@ -61,7 +61,7 @@ pub async fn start_transcription_stream(
                 _ = async {
                     loop {
                         tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;
-                        if engine.shutting_down {
+                        if engine.shutting_down.load(Ordering::Relaxed) {
                             break;
                         }
                     }
@@ -70,8 +70,14 @@ pub async fn start_transcription_stream(
                 }
             }
 
-            // Properly stop the engine before dropping
+            // CRITICAL: Stop WebSocket FIRST, then audio stream
+            println!("🔚 Stopping engine (WebSocket first, then audio)...");
             engine.stop().await;
+
+            // Add a small delay to ensure WebSocket cleanup completes
+            // before audio stream cleanup triggers
+            tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
+
             println!("🔚 Engine stopped and cleaned up");
         });
     });
@@ -106,8 +112,8 @@ pub async fn stop_transcription_stream(
 ) -> Result<(), String> {
     println!("🔍 Starting stop_transcription_stream function");
 
-    // Add a timeout to prevent hanging
-    let timeout_duration = tokio::time::Duration::from_secs(10);
+    // Longer timeout since we need to coordinate WebSocket + audio cleanup
+    let timeout_duration = tokio::time::Duration::from_secs(15);
 
     tokio::time::timeout(timeout_duration, async {
         let (shutdown_tx, engine_handle) = {
@@ -122,23 +128,17 @@ pub async fn stop_transcription_stream(
         if let Some(shutdown_tx) = shutdown_tx {
             info!("🔍 Shutdown channel found, proceeding with shutdown");
 
-            // Send shutdown signal with error handling
+            // Send shutdown signal
             if shutdown_tx.send(()).is_err() {
-                warn!(
-                    "🔍 Shutdown signal receiver already dropped - engine may have already stopped"
-                );
+                warn!("🔍 Shutdown signal receiver already dropped - engine may have already stopped");
             } else {
                 info!("✅ Transcription stop signal sent");
             }
 
-            // Give the engine some time to shut down gracefully before attempting to join
-            tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
-
-            // Wait for engine thread with proper error handling and timeout
+            // Wait for engine thread with MORE time for server coordination
             if let Some(handle) = engine_handle {
                 println!("🔍 Engine handle found, waiting for thread to complete");
 
-                // Use a background task to join the thread without blocking the async runtime
                 let (join_tx, join_rx) = tokio::sync::oneshot::channel();
 
                 std::thread::spawn(move || {
@@ -147,8 +147,8 @@ pub async fn stop_transcription_stream(
                     let _ = join_tx.send(result);
                 });
 
-                // Wait for the join to complete with timeout
-                let join_timeout = tokio::time::Duration::from_secs(5);
+                // Longer timeout for server coordination
+                let join_timeout = tokio::time::Duration::from_secs(10);
                 match tokio::time::timeout(join_timeout, join_rx).await {
                     Ok(Ok(Ok(()))) => {
                         info!("✅ Engine thread joined successfully");
@@ -160,9 +160,8 @@ pub async fn stop_transcription_stream(
                         warn!("⚠️ Join channel was dropped, engine thread may have completed");
                     }
                     Err(_) => {
-                        warn!(
-                            "⚠️ Timeout waiting for engine thread to complete - continuing anyway"
-                        );
+                        warn!("⚠️ Timeout waiting for engine thread to complete - this may indicate server connection issues");
+                        // Don't return error - the cleanup might still complete
                     }
                 }
             }
@@ -174,5 +173,5 @@ pub async fn stop_transcription_stream(
         }
     })
     .await
-    .map_err(|_| "Timeout stopping transcription".to_string())?
+    .map_err(|_| "Timeout stopping transcription - server may be unresponsive".to_string())?
 }
