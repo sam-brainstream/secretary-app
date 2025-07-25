@@ -82,6 +82,10 @@ export async function startLiveTranscription({url, accessToken}: {url: string, a
   await invoke("start_transcription_stream", { url, accessToken });
 }
 
+export async function stopLiveTranscription() {
+  await invoke("stop_transcription_stream")
+}
+
 /**
  * Uploads an audio file to the server.
  *
