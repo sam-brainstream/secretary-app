@@ -36,3 +36,8 @@ export function getWebsocketURL() {
     );
   }
 }
+
+export function getTranscriptionServerURL() {
+  const base = getWebsocketURL();
+  return `${base}/audio/stream`;
+}
