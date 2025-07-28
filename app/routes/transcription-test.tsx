@@ -8,7 +8,10 @@ import { getWebsocketURL } from "~/lib/dev";
 import { startLiveTranscription } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
 import useTranscriptStore from "~/stores/use-transcript-store";
-import type { LiveTranscriptionResult } from "~/types/transcription-types";
+import {
+  TranscriptionChannel,
+  type LiveTranscriptionResult,
+} from "~/types/transcription-types";
 
 export default function TranscriptionTest() {
   const { accessToken } = useAuth();
@@ -235,7 +238,9 @@ export default function TranscriptionTest() {
                   const systemTranscripts = lines
                     .filter(
                       (line) =>
-                        line.final && line.text && line.channel === "system"
+                        line.final &&
+                        line.text &&
+                        line.channel === TranscriptionChannel.System
                     )
                     .map((line) => line.text)
                     .join(" ");
@@ -254,7 +259,7 @@ export default function TranscriptionTest() {
                                 (line) =>
                                   line.final &&
                                   line.text &&
-                                  line.channel === "system"
+                                  line.channel === TranscriptionChannel.System
                               ).length
                             }{" "}
                             segments
@@ -276,7 +281,9 @@ export default function TranscriptionTest() {
                   const micTranscripts = lines
                     .filter(
                       (line) =>
-                        line.final && line.text && line.channel === "microphone"
+                        line.final &&
+                        line.text &&
+                        line.channel === TranscriptionChannel.Microphone
                     )
                     .map((line) => line.text)
                     .join(" ");
@@ -295,7 +302,8 @@ export default function TranscriptionTest() {
                                 (line) =>
                                   line.final &&
                                   line.text &&
-                                  line.channel === "microphone"
+                                  line.channel ===
+                                    TranscriptionChannel.Microphone
                               ).length
                             }{" "}
                             segments
@@ -372,7 +380,9 @@ export default function TranscriptionTest() {
                       const allTranscripts = [
                         ...(lines.filter(
                           (line) =>
-                            line.final && line.text && line.channel === "system"
+                            line.final &&
+                            line.text &&
+                            line.channel === TranscriptionChannel.System
                         ).length > 0
                           ? [
                               `System Audio:\n${lines
@@ -380,7 +390,7 @@ export default function TranscriptionTest() {
                                   (line) =>
                                     line.final &&
                                     line.text &&
-                                    line.channel === "system"
+                                    line.channel === TranscriptionChannel.System
                                 )
                                 .map((line) => line.text)
                                 .join(" ")}`,
@@ -390,7 +400,7 @@ export default function TranscriptionTest() {
                           (line) =>
                             line.final &&
                             line.text &&
-                            line.channel === "microphone"
+                            line.channel === TranscriptionChannel.Microphone
                         ).length > 0
                           ? [
                               `Microphone:\n${lines
@@ -398,7 +408,8 @@ export default function TranscriptionTest() {
                                   (line) =>
                                     line.final &&
                                     line.text &&
-                                    line.channel === "microphone"
+                                    line.channel ===
+                                      TranscriptionChannel.Microphone
                                 )
                                 .map((line) => line.text)
                                 .join(" ")}`,

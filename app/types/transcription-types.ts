@@ -10,3 +10,8 @@ export const TranscriptionResult = LiveTranscriptionResult.extend({
   id: z.string(),
   timestamp: z.string(),
 })
+
+export enum TranscriptionChannel {
+  Microphone = "microphone",
+  System = "system",
+}
