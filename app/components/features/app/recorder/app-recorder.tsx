@@ -1,22 +1,12 @@
-import { Check, Loader2, Mic, Scroll, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { resolveResource } from "@tauri-apps/api/path";
+import { Check, Mic, Scroll, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "~/components/ui/button";
-import { SidebarMenuButton } from "~/components/ui/sidebar";
-import { useRecorder } from "~/hooks/use-recorder";
 import { useUpload } from "~/hooks/use-upload";
-import HeaderRecorderTimer from "./app-recorder-timer";
-import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
-import { startLiveTranscription, stopLiveTranscription } from "~/lib/ipc";
 import { getTranscriptionServerURL } from "~/lib/dev";
+import { startLiveTranscription, stopLiveTranscription } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "~/components/ui/sheet";
 import TranscriptSheet from "../transcript-sheet/transcript-sheet";
 
 export default function AppRecorder() {
@@ -39,9 +29,15 @@ export default function AppRecorder() {
   const { handleSubmit } = useUpload();
   const [blinking, setBlinking] = useState(false);
 
-  const handleClickMic = () => {
+  const handleClickMic = async () => {
     setBlinking(!blinking);
     if (!isRecording) {
+      // play spoof audio to kickstart CoreAudio ioproc
+      const resourcePath = await resolveResource("resources/audio/blank.wav");
+      const audio = new Audio(convertFileSrc(resourcePath));
+      audio.play().catch((error) => {
+        console.error("Error playing audio:", error);
+      });
       startTranscription();
     } else {
       stopTranscription();
@@ -58,7 +54,7 @@ export default function AppRecorder() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={handleClickMic}
+            onClick={async () => await handleClickMic()}
             className="group size-7 hover:text-orange-500"
           >
             {blinking ? (
