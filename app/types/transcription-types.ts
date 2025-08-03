@@ -15,3 +15,8 @@ export enum TranscriptionChannel {
   Microphone = "microphone",
   System = "system",
 }
+export const LogBlock = z.object({
+  id: z.string(),
+  text: z.string(),
+  channel: TranscriptionChannel
+});
