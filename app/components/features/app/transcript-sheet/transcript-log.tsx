@@ -3,9 +3,7 @@ import TranscriptLine from "./transcript-line";
 import { useEffect, useState } from "react";
 import { TranscriptionChannel } from "~/types/transcription-types";
 
-interface TranscriptLogProps {
-  // Define any props needed for TranscriptLog
-}
+interface TranscriptLogProps {}
 
 export default function TranscriptLog({}: TranscriptLogProps) {
   const { transcripts, clearTranscripts } = useTranscriptStore();
@@ -14,7 +12,7 @@ export default function TranscriptLog({}: TranscriptLogProps) {
     transcripts.filter((transcript) => transcript.final === true)
   );
   const [currSysLine, setCurrSysLine] = useState<string | null>(null);
-  const [curUserLine, setCurUserLine] = useState<string | null>(null);
+  const [currUserLine, setCurrUserLine] = useState<string | null>(null);
 
   useEffect(() => {
     // Get the latest line in the transcript
@@ -25,12 +23,14 @@ export default function TranscriptLog({}: TranscriptLogProps) {
         latestLine.channel === TranscriptionChannel.System &&
         !latestLine.final
       ) {
+        console.log("Setting current system line:", latestLine.text);
         setCurrSysLine(latestLine.text);
       } else if (
         latestLine.channel === TranscriptionChannel.Microphone &&
         !latestLine.final
       ) {
-        setCurUserLine(latestLine.text);
+        console.log("Setting current user line:", latestLine.text);
+        setCurrUserLine(latestLine.text);
       }
       if (latestLine.final) {
         setLines((prevLines) => [...prevLines, latestLine]);
@@ -38,7 +38,7 @@ export default function TranscriptLog({}: TranscriptLogProps) {
           setCurrSysLine(null);
         }
         if (latestLine.channel === TranscriptionChannel.Microphone) {
-          setCurUserLine(null);
+          setCurrUserLine(null);
         }
       }
     }
@@ -50,10 +50,10 @@ export default function TranscriptLog({}: TranscriptLogProps) {
         <TranscriptLine key={line.id} {...line} />
       ))}
 
-      {curUserLine && (
+      {currUserLine && (
         <TranscriptLine
           key="current-user-line"
-          text={curUserLine}
+          text={currUserLine}
           channel={TranscriptionChannel.Microphone}
           final={true}
         />

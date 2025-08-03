@@ -14,18 +14,14 @@ export default function TranscriptLine({
 }: TranscriptLineProps) {
   const isUser = channel === TranscriptionChannel.Microphone;
   return (
-    <div className="flex flex-col">
-      <div className="text-xs text-neutral-600">
-        {isUser ? "You" : "System"}
-      </div>{" "}
-      <div
-        className={cn(
-          !isUser && "bg-neutral-100",
-          "text-sm text-neutral-700 p-2 rounded-md"
-        )}
-      >
-        {text}
-      </div>
+    <div
+      className={cn(
+        !isUser && "bg-neutral-100",
+        !final && "opacity-70 italic",
+        "text-sm text-neutral-700 p-2 rounded-md"
+      )}
+    >
+      {text}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
 } from "~/components/ui/sheet";
 import TranscriptLine from "./transcript-line";
 import TranscriptLog from "./transcript-log";
+import AppRecorder from "../recorder/app-recorder";
 
 interface TranscriptSheetProps {
   children: React.ReactNode;
@@ -21,10 +22,10 @@ export default function TranscriptSheet({ children }: TranscriptSheetProps) {
         <SheetTrigger>{children}</SheetTrigger>
         <SheetContent side="left" className="w-[400px] sm:w-[540px]">
           <SheetHeader className="flex flex-row">
-            <SheetTitle>45:59</SheetTitle>
             <div className="flex flex-end gap-1 justify-between items-center align-middle">
-              <Users className="w-4" />
-              <span>2</span>
+              <div>
+                <AppRecorder />
+              </div>
             </div>
           </SheetHeader>
           <TranscriptLog />
