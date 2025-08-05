@@ -21,13 +21,7 @@ export default function TranscriptSheet({ children }: TranscriptSheetProps) {
       <Sheet>
         <SheetTrigger>{children}</SheetTrigger>
         <SheetContent side="left" className="w-[400px] sm:w-[540px]">
-          <SheetHeader className="flex flex-row">
-            <div className="flex flex-end gap-1 justify-between items-center align-middle">
-              <div>
-                <AppRecorder />
-              </div>
-            </div>
-          </SheetHeader>
+          <SheetHeader className="flex flex-row"></SheetHeader>
           <TranscriptLog />
         </SheetContent>
       </Sheet>
