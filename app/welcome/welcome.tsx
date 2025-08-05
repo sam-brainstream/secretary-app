@@ -86,22 +86,6 @@ export function Welcome() {
       <div className="flex-1 flex flex-col items-center min-h-0">
         <header className="flex flex-col items-center gap-9">
           <div className="w-[200px] max-w-[100vw] p-4">
-            <Button
-              onClick={async () =>
-                await startLiveTranscription({
-                  url: transcriptionUrl,
-                  accessToken,
-                })
-              }
-            >
-              Start Live Transcription
-            </Button>
-            <Button
-              onClick={async () => await invoke("stop_transcription_stream")}
-              variant="destructive"
-            >
-              Stop Live Transcription
-            </Button>
             <div className="w-full flex flex-row items-center justify-center">
               <img
                 src={logo}
