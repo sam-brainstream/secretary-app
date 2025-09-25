@@ -1,5 +1,4 @@
 import { getVersion } from "@tauri-apps/api/app";
-import { invoke } from "@tauri-apps/api/core";
 import { check } from "@tauri-apps/plugin-updater";
 import { Loader2 } from "lucide-react";
 import logo from "public/logo.webp";
@@ -10,8 +9,8 @@ import UpdateDialog from "~/components/features/welcome/update-dialog";
 import { Button } from "~/components/ui/button";
 import { supabase } from "~/lib/auth/supabaseClient";
 import { preloadAllData } from "~/lib/boot";
-import { getEnvironment, getWebsocketURL } from "~/lib/dev";
-import { startLiveTranscription, unmute } from "~/lib/ipc";
+import { getEnvironment } from "~/lib/dev";
+import { unmute } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
 
 export function Welcome() {
@@ -21,6 +20,8 @@ export function Welcome() {
   const [loading, setLoading] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [version, setVersion] = useState("");
+
+  console.log(accessToken);
 
   const setCurrentVersion = async () => {
     const version = await getVersion();
@@ -77,7 +78,6 @@ export function Welcome() {
       </main>
     );
   }
-  const transcriptionUrl = `${getWebsocketURL()}/audio/stream`;
 
   return (
     <main className="flex items-center justify-center pt-8 pb-4">

@@ -5,7 +5,7 @@ import {
   NotebookText,
   NotepadText,
   Pencil,
-  Settings
+  Settings,
 } from "lucide-react";
 import logo from "public/logo.webp";
 import { Link, useNavigate } from "react-router";
@@ -34,16 +34,6 @@ import UsageMeter from "./usage-meter";
 
 // Menu items.
 const items = [
-  // {
-  //   title: "Dashboard",
-  //   url: "/",
-  //   icon: Grid2x2,
-  // },
-  // {
-  //   title: "New",
-  //   url: "new",
-  //   icon: PlusCircle,
-  // },
   {
     title: "Notes",
     url: "notes",
@@ -58,11 +48,6 @@ const items = [
     title: "Agents",
     url: "prompts",
     icon: Pencil,
-  },
-  {
-    title: "Test",
-    url: "transcription-test",
-    icon: NotepadText,
   },
 ];
 

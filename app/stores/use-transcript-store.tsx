@@ -12,6 +12,7 @@ interface TranscriptStore {
   transcripts: TranscriptionResult[];
   addTranscript: (transcript: z.infer<typeof LiveTranscriptionResult>) => void;
   clearTranscripts: () => void;
+  getFormattedTranscripts: () => string;
 }
 
 const useTranscriptStore = create<TranscriptStore>((set, get) => ({
@@ -35,6 +36,19 @@ const useTranscriptStore = create<TranscriptStore>((set, get) => ({
   },
 
   clearTranscripts: () => set({ transcripts: [] }),
+
+  getFormattedTranscripts: (name: string = "You") => {
+    const { transcripts } = get();
+    return transcripts
+      .filter((transcript) => transcript.final === true)
+      .map(
+        (transcript) =>
+          `${transcript.channel === "microphone" ? name : "Participants"}: ${
+            transcript.text
+          }`
+      )
+      .join("\n");
+  },
 }));
 
 export default useTranscriptStore;

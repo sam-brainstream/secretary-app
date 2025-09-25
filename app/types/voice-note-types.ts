@@ -1,7 +1,6 @@
-import { z } from "zod";
-import { AudioUploadMode } from "./audio-upload-types";
-import { SmartAction, SmartActionResult } from "./smart-action-types";
 import { v4 as uuidv4 } from "uuid";
+import { z } from "zod";
+import { SmartActionResult } from "./smart-action-types";
 
 export const AudioFile = z.object({
   created_at: z.string().default(() => new Date().toISOString()),
@@ -17,7 +16,7 @@ export const AudioFile = z.object({
 export const VoiceNote = z.object({
   action_results: z.array(SmartActionResult).optional().default([]),
   about: z.string().optional().default(""),
-  audio_file: z.union([AudioFile, z.record(z.any())]),
+  audio_file: z.union([AudioFile, z.record(z.any(), z.any())]).optional(),
   category: z.string().default("General"),
   created_at: z.string().default(() => new Date().toISOString()),
   icon: z.string().optional().default("Mic"),

@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { z } from "zod";
 import { getBackendURL } from "~/lib/dev";
 import type { SmartAction } from "~/types/smart-action-types";
+import type { VoiceNote } from "~/types/voice-note-types";
 
 /**
  * Updates the title of a voice note on the backend.
@@ -121,5 +122,56 @@ export const deleteNote = async (
     console.log(`Note ${id} deleted successfully.`);
   } catch (error) {
     console.error("Error deleting note:", error);
+  }
+};
+
+/**
+ * Creates a new note on the backend.
+ *
+ * This function sends a POST request to create a new note using the provided
+ * note data and access token for authentication. The user_id is automatically
+ * injected by the backend based on the authenticated user.
+ *
+ * @param {Object} noteData - The note data (excluding user_id).
+ * @param {string} accessToken - The access token used for authenticating the request.
+ * @returns {Promise<any>} - A promise that resolves with the created note data or error response.
+ */
+export const createNote = async (
+  noteData: Omit<z.infer<typeof VoiceNote>, "user_id">,
+  accessToken: string | undefined,
+): Promise<z.infer<typeof VoiceNote>> => {
+  if (!accessToken) {
+    throw new Error(`Failed to createNote: no token`);
+  }
+
+  const dummyAudioFile = {
+    duration: 1800,
+    file_path: "",
+    transcript: noteData.transcript,
+    transcript_length: noteData.transcript.length,
+    transcription_time: 0,
+  };
+
+  try {
+    const response = await fetch(`${getBackendURL()}/note/create`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({...noteData, audio_file: dummyAudioFile}),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.error) {
+      throw new Error(result.message || `Failed to create note: ${response.statusText}`);
+    }
+
+    console.log(`Note created successfully with ID: ${result.id}`);
+    return result;
+  } catch (error) {
+    console.error("Error creating note:", error);
+    throw error;
   }
 };

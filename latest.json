@@ -1,10 +1,10 @@
 {
-  "version": "0.4.3",
-  "notes": "test",
+  "version": "0.4.4",
+  "notes": "",
   "pub_date": "2025-06-03T12:00:00Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSSlpvY2xSREVSRWJ1V3BocUpKRCtJbmhiRzBkT3BMSWV1dk1kaGoyZ0JPZUhMazRGZklBbFhOWWwxbWQySzJsNlg0NUhXWkd0Q0FHMTZzS3dQTDluRU9xM2tuSGFYTUFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzUyNzg1MTg4CWZpbGU6U2VjcmV0YXJ5LmFwcC50YXIuZ3oKMzBESDZWQVpjb1NlZkJGVHA2NnZqSDg5WnBmeklta3Bla213MmtNeTRLblRzZ3ZrZFpmczI5VUlFbDIrazdNQWFmblBoWWIza0VxSXBoS1FGeFY0REE9PQo=",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSSlpvY2xSREVSRWF5RzdFTWhtMUxIUnZWcnNJYVJFZTJiekE5bTVzWWF6ZTZPSlpNdHU3ZmxsbTZDVEd2N1B4dFNRZWZRdm5JSFRuZ1o2ZTlIT0xsU2xzY0VLNkthd2dzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzU0NTIxMDIxCWZpbGU6U2VjcmV0YXJ5LmFwcC50YXIuZ3oKUmZSTTNxaVRtdzFLSzM3dFhLZXZBQ1lRUzdnRlF6SzlIeHAzYkhkbS9hM1lxSFREMmlsR205RldwZEp3cnAvYXNKQUlzY1R6YXN5eWt4eUg1KzgwQ1E9PQo=",
       "url": "https://firebasestorage.googleapis.com/v0/b/brainstream-main.firebasestorage.app/o/Secretary.app.tar.gz?alt=media"
     }
   }

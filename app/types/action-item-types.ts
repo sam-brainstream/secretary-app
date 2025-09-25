@@ -5,7 +5,7 @@ export const ActionItem = z.object({
   completed: z.boolean(),
   created_at: z.string(),
   due_date: z.string(),
-  id: z.string().uuid(),
+  id: z.uuid(),
   status: z.string(),
   content: z.string(),
   user_id: z.string(),

@@ -8,9 +8,15 @@ import { getTranscriptionServerURL } from "~/lib/dev";
 import { startLiveTranscription, stopLiveTranscription } from "~/lib/ipc";
 import { useAuth } from "~/stores/use-auth";
 import TranscriptSheet from "../transcript-sheet/transcript-sheet";
+import { VoiceNote } from "~/types/voice-note-types";
+import { createNote } from "~/services/backend/note-service";
+import { useQueryClient } from "@tanstack/react-query";
+import { useVoiceNoteStore } from "~/stores/use-voice-note-store";
+import useTranscriptStore from "~/stores/use-transcript-store";
 
 export default function AppRecorder() {
-  const { accessToken } = useAuth();
+  const { userId, accessToken } = useAuth();
+  const queryClient = useQueryClient();
   // const { isNoteUploading } = useVoiceNoteStore();
 
   const [isRecording, setIsRecording] = useState(false);
@@ -19,18 +25,19 @@ export default function AppRecorder() {
     const url = getTranscriptionServerURL();
     startLiveTranscription({ url, accessToken });
     setIsRecording(true);
+    setBlinking(true);
   };
 
   const stopTranscription = () => {
     stopLiveTranscription();
     setIsRecording(false);
+    setBlinking(false);
   };
 
-  const { handleSubmit } = useUpload();
+  const { handleSubmit: handleBatchSubmit } = useUpload();
   const [blinking, setBlinking] = useState(false);
 
   const handleClickMic = async () => {
-    setBlinking(!blinking);
     if (!isRecording) {
       // play spoof audio to kickstart CoreAudio ioproc
       const resourcePath = await resolveResource("resources/audio/blank.wav");
@@ -43,6 +50,41 @@ export default function AppRecorder() {
       stopTranscription();
     }
   };
+
+  const { setIsNoteUploading } = useVoiceNoteStore();
+  const { getFormattedTranscripts, clearTranscripts } = useTranscriptStore();
+
+  const handleDeleteSession = () => {
+    clearTranscripts();
+    stopTranscription();
+  };
+
+  async function handleLiveUpload() {
+    stopTranscription();
+    setIsNoteUploading(true);
+
+    try {
+      const transcript = getFormattedTranscripts();
+      const rawNote = {
+        about: "",
+        title: "New Note",
+        transcript,
+      };
+
+      const note = VoiceNote.omit({ user_id: true }).parse(rawNote);
+
+      await createNote(note, accessToken);
+      await queryClient.invalidateQueries({
+        queryKey: ["notes", userId, accessToken],
+      });
+
+      setIsNoteUploading(false);
+      clearTranscripts();
+    } catch (error) {
+      console.error("Error uploading note:", error);
+      setIsNoteUploading(false);
+    }
+  }
 
   return (
     <div>
@@ -80,7 +122,7 @@ export default function AppRecorder() {
             variant="ghost"
             size="icon"
             className="group size-7 hover:text-green-500"
-            onClick={handleSubmit}
+            onClick={handleLiveUpload}
           >
             <Check className="size-4 " />
           </Button>
@@ -88,7 +130,7 @@ export default function AppRecorder() {
             variant="ghost"
             size="icon"
             className="group size-7 hover:text-red-500"
-            onClick={() => {}}
+            onClick={() => handleDeleteSession()}
           >
             <Trash2 className="size-4" />
           </Button>
